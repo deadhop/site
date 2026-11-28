@@ -254,6 +254,7 @@ The node keeps a record of every invoice it makes, with the payer's LUD-12 comme
 - Before answering, the node asks the backend about invoices that may still be paid, at most every 2 seconds per invoice and at most 30 times a minute in all (past that, an invoice is answered as recorded until the next minute). It stops asking once an invoice is paid, or 5 minutes after it expired. A payment hash the node did not make never reaches the backend.
 - A preimage from the backend that does not hash to the payment hash is not believed: the call fails with `backend_failed`, and the node's last error says why.
 - To record payments for a supporter wall or a tip page, poll `list_invoices` from an admin key, passing the last `next_cursor` you got: the payer can close the tab before paying, and the payment still shows up here. The cursor follows the order the node saw payments in, so one it learns about late is not skipped; `since` filters by the backend's own payment time and can miss such a payment.
+- From the gateway, `lnaddr-gateway node invoices` and its web interface's *Payments* page read the same record with the gateway's admin key (see [admin web and CLI](./admin.md#payments)).
 - `lnaddr-node check` makes its test invoice without recording it, so it is safe to run next to the serving node.
 - With Core Lightning, the rune must allow `listinvoices` (see [Lightning backends](./backends.md#core-lightning-clnrest)).
 
