@@ -45,7 +45,7 @@ address   you              1–1000000 sat  comments 0  Pay you
 
 ### Payments
 
-`node invoices` prints the invoices the node made, one line each: when it was paid (or, if not, made) in UTC, the address, the amount, its state and the payer's comment. Paid ones come by default; `--status` picks pending, expired or all of them, `--since` a Unix time, and `--limit` how many (100 unless you say, at most 1000). The last line is the cursor for the next page. `node invoice` prints one invoice in full, by its payment hash. A comment is the payer's own text, so newlines, control characters and direction marks in it are printed escaped (`\n`, `\u{202e}`) and an invoice stays on one line.
+`node invoices` prints the invoices the node made, one line each: the time in UTC (when it was paid in the list of paid ones, when it was made in the others), the address, the amount, its state and the payer's comment. Paid ones come by default; `--status` picks pending, expired or all of them, `--since` a Unix time, and `--limit` how many (100 unless you say, at most 1000). When the page is full, the last line is the cursor for the next one. `node invoice` prints one invoice in full, by its payment hash. A comment is the payer's own text, so newlines, control characters, direction marks and backslashes in it are printed escaped (`\n`, `\u{202e}`, `\\`) and an invoice stays on one line.
 
 ```text
 $ lnaddr-gateway node invoices 1 --status all --limit 2
@@ -54,7 +54,6 @@ $ lnaddr-gateway node invoices 1 --status all --limit 2
 next page: --cursor 2
 $ lnaddr-gateway node invoices --status all --limit 2 --cursor 2
 2026-11-28 14:34:31  alice@demo.example  21 sat  pending  line\ntwo\u{202e}evil
-next page: --cursor 3
 $ lnaddr-gateway node invoice aec9c2f1f9e7670002e097772dfb79236f9d0f3dec9777feba9e747a42153652
 hash      aec9c2f1f9e7670002e097772dfb79236f9d0f3dec9777feba9e747a42153652
 address   alice@demo.example
@@ -76,7 +75,7 @@ Set `admin.listen` (for example `127.0.0.1:8081`) and sign in with the token fro
 
 - **Overview**: invoices, lookups, failures, invoice latency (p50/p95), every node with its relays and latency, every address under every domain, recent failures.
 - **Node**: the node's backend, network, counters, uptime and last error; its addresses with edit and remove; forms to add an address and to change limits. Changes are saved on the node and the gateway's cache refreshes at once.
-- **Payments** (from each node's page): the invoices the node made, oldest first, with when, the address, amount, state, the payer's comment and the payment hash. Tabs for paid (the default), pending, expired and all; *Next page* and *First page* links follow the node's cursor, 50 to a page. It is read only, and comments are shown as text: HTML in a comment is never run.
+- **Payments** (from each node's page): the invoices the node made, oldest first, with when (paid, in the paid tab; made, in the others), the address, amount, state, the payer's comment and the payment hash. Tabs for paid (the default), pending, expired and all; *Next page* and *First page* links follow the node's cursor, 50 to a page. A full last page still offers *Next page*, which then says *No more*. It is read only, and comments are shown as text: HTML in a comment is never run.
 
 It uses no JavaScript and works under a strict Content-Security-Policy. See [security](./security.md#the-admin-web-interface) for sessions and CSRF.
 
