@@ -96,4 +96,5 @@ stay. Packaging-only fixes show as `X.Y.Z-patch.N`.
 
 On umbrelOS 2.0.1 with Bitcoin Node on regtest and Electrs: installed from the store, the setup page
 with a passkey operator, the values entered in Umbrel's settings, sign-in, and an invoice created,
-paid and confirmed. [Screenshots](https://github.com/deadhop/umbrel/tree/proofs/appliances).
+paid and confirmed. Then an update to the next release kept the service key, the settings and the
+invoices, and a passkey made at `umbrel.local` signed in. [Screenshots](https://github.com/deadhop/umbrel/tree/proofs/appliances).

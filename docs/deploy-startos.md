@@ -90,5 +90,7 @@ and data stay. Versions read `X.Y.Z:N`; a higher `N` is a packaging-only fix.
 ## Tested
 
 On StartOS 0.4.2.1 with the package built by its CI: sideloaded, the external indexer pointed at a
-regtest electrs, the setup page, Configure, sign-in, and an invoice created, paid and confirmed.
+regtest electrs, the setup page, Configure, sign-in, and an invoice created, paid and confirmed. Then
+the next release, signed by the package key, was sideloaded over it: the service key, the settings and
+the invoices stayed, and a passkey made at the `.local` interface signed in.
 [Screenshots](https://github.com/deadhop/deadhop-payments-startos/tree/proofs/appliances).
