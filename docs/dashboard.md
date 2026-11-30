@@ -76,13 +76,15 @@ The dashboard's own `config.json` keeps naming the original key (`serverPubkey`)
 
 ## Set up from the dashboard
 
-A service that has never been set up (none of `DEADHOP_ELECTRUM`, `DEADHOP_ADMINS` and `DEADHOP_PUBLIC_INVOICING`, and no database yet) does not exit: it waits idle and writes `setup.json`, the names of the settings it lacks (never a value), next to the dashboard. The page then shows a setup instead of the sign-in, in five steps:
+A service that has never been set up (no operator: `DEADHOP_ADMINS` unset and `DEADHOP_PUBLIC_INVOICING` unset or false, and no database yet; `DEADHOP_ELECTRUM` may already be set, as Umbrel and StartOS do) does not exit: it waits idle and writes `setup.json`, the names of the settings it lacks (never a value), next to the dashboard. The page then shows a setup instead of the sign-in, in five steps:
 
 1. **Network and wallet:** keep the key the wallet service generated, or paste your own (the page shows its first receive address to check in your wallet).
 2. **Chain backend:** your Electrum server, and the command that prints its certificate fingerprint.
 3. **Operators:** paste a public key, ask your browser extension for one, or create a passkey (below).
 4. **Access and relays:** public invoicing, relays, an optional name and SOCKS proxy.
 5. **Review and copy:** the settings as `.env` (Docker Compose), Coolify, compose `environment:`, systemd, shell `export` or a Kubernetes Secret.
+
+On Umbrel and StartOS (`DEADHOP_DASHBOARD_PLATFORM`, set by their packages) the page skips what the platform sets (the network, the Electrum server, the generated wallet) and ends with the fields for that platform's settings instead: [Run it on Umbrel](./deploy-umbrel.md), [Run it on StartOS](./deploy-startos.md).
 
 Paste them where your host keeps its environment and restart the service; the page then shows the sign-in. Nothing typed on the setup page is sent anywhere, so whoever opens it first cannot take the service over: applying the settings needs access to the host.
 
