@@ -36,6 +36,8 @@ export const PRODUCTS = [
       ['setups', 'howto', 'Deployment setups'],
       ['deploy-compose', 'howto', 'Run it with Docker Compose'],
       ['deploy-systemd', 'howto', 'Run it under systemd'],
+      ['deploy-umbrel', 'howto', 'Run it on Umbrel'],
+      ['deploy-startos', 'howto', 'Run it on StartOS'],
       ['electrum', 'howto', 'Connect your Electrum server'],
       ['xpub/index', 'howto', 'Receive to your own wallet'],
       ['xpub/sparrow', 'howto', 'Sparrow', 'xpub/index'],

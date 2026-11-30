@@ -75,7 +75,7 @@ INFO deadhop::app: deadhop is serving pubkey=a0c6…bea5 network=bitcoin relays=
 INFO deadhop::app: first receive address (index 0): check that your wallet lists it address=bc1q…
 ```
 
-Started with none of `DEADHOP_ELECTRUM`, `DEADHOP_ADMINS` and `DEADHOP_PUBLIC_INVOICING` on an empty data volume, the service waits in **setup mode**: connected to nothing, it logs what is missing and the dashboard shows the setup page. If only some required settings are set, or one is wrong, the service logs which one and restarts until it is fixed.
+Started with neither `DEADHOP_ADMINS` nor `DEADHOP_PUBLIC_INVOICING` on an empty data volume, the service waits in **setup mode** (even with `DEADHOP_ELECTRUM` set): connected to nothing, it logs what is missing and the dashboard shows the setup page. If an operator is set but another required setting is missing, or one is wrong, the service logs which one and restarts until it is fixed.
 
 If nobody must learn where the service runs, set up [Hide the service](./hide.md) before this step.
 

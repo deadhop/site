@@ -17,7 +17,7 @@ deadhop runs next to your own bitcoin node. Three choices decide your setup. Eac
 - **A bitcoin node with an Electrum server**: Bitcoin Core with Fulcrum or electrs, which most node packages offer. deadhop asks it about your addresses, so use your own. See [Connect your Electrum server](./electrum.md).
 - **A machine to run deadhop on**: the node itself is fine. It needs outbound access to the internet and to the Electrum server, and nothing inbound.
 
-**On a node package** (Umbrel, Start9, RaspiBlitz, myNode and the like): these run Bitcoin Core with electrs or Fulcrum, and their app shows the Electrum server's address and port. deadhop is not packaged for any of them. Run it with Docker Compose wherever Compose runs: on the node box if your package allows it, or on another Linux machine on the same network, pointed at that address ([Connect your Electrum server](./electrum.md), including [a server with no TLS port](./electrum.md#a-server-with-no-tls-port)).
+**On Umbrel or StartOS:** deadhop payments is packaged for both, and uses the node's own Electrs or Fulcrum: [Run it on Umbrel](./deploy-umbrel.md), [Run it on StartOS](./deploy-startos.md). **On another node package** (RaspiBlitz, myNode and the like): these run Bitcoin Core with electrs or Fulcrum, and their app shows the Electrum server's address and port. Run deadhop with Docker Compose wherever Compose runs: on the node box if your package allows it, or on another Linux machine on the same network, pointed at that address ([Connect your Electrum server](./electrum.md), including [a server with no TLS port](./electrum.md#a-server-with-no-tls-port)).
 - **Docker with Compose**, or Rust 1.88 and Node 22 to build it yourself.
 - **A Nostr key for yourself**, in a browser extension (NIP-07). It is how you sign in to the dashboard. There are no accounts or passwords.
 
@@ -34,7 +34,7 @@ git clone https://github.com/deadhop/stack
 cd stack
 ```
 
-There are no published images or binaries yet: the guides build them from the source.
+The Compose and systemd guides build from the source. Released images are published to `ghcr.io/deadhop` (server and dashboard, amd64 and arm64); the Umbrel and StartOS packages use them.
 
 ## 1. How it runs
 
@@ -42,6 +42,21 @@ There are no published images or binaries yet: the guides build them from the so
 | --- | --- | --- |
 | **Docker Compose** (recommended) | The service, an offline wallet, the dashboard, and an optional sweeper, each locked down: read-only, no capabilities, no published port | [Run it with Docker Compose](./deploy-compose.md) |
 | **systemd** | One binary under a supervisor, and the dashboard as static files on any web server | [Run it under systemd](./deploy-systemd.md) |
+| **Umbrel** | An app from deadhop's community store, next to your Bitcoin Node and Electrs or Fulcrum; settings in Umbrel's own panel | [Run it on Umbrel](./deploy-umbrel.md) |
+| **StartOS** | A package you sideload, next to your Fulcrum or Electrs; settings in its Configure action | [Run it on StartOS](./deploy-startos.md) |
+
+### Platform support
+
+| | Compose | systemd | Umbrel | StartOS |
+| --- | --- | --- | --- | --- |
+| Your own wallet (xpub) | yes | yes | yes | yes |
+| Generated wallet, with no network | yes | no | no | no (StartOS cannot isolate one container) |
+| Sweeper | yes | yes | no | no |
+| Setup page in the dashboard | yes | yes | yes | yes |
+| Electrum server | any | any | Electrs or Fulcrum on the device | Fulcrum or Electrs on the server, or an external one |
+| Settings | `.env` | environment | Umbrel's settings: the five in the table on its page | Configure: the same five |
+| Updates | `git pull`, rebuild | rebuild | offered by Umbrel, within 7 days of a release | sideload the new release, within 7 days |
+| Packaging issues | [deadhop/stack](https://github.com/deadhop/stack/issues) | [deadhop/server](https://github.com/deadhop/server/issues) | [deadhop/umbrel](https://github.com/deadhop/umbrel/issues) | [deadhop-payments-startos](https://github.com/deadhop/deadhop-payments-startos/issues) |
 
 ## 2. Where payments land
 
