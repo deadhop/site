@@ -30,7 +30,8 @@ You need:
 
 1. Download `deadhop-payments_x86_64.s9pk` (or `_aarch64.s9pk` for an ARM server) from the
    [releases page](https://github.com/deadhop/deadhop-payments-startos/releases).
-2. In StartOS: **Sideload**, then pick the file, then **Install**.
+2. In StartOS: **Sideload**, then pick the file. Check that it is signed by
+   `SHA256:JNnkNV7moc8G6sjCIecE0D/hbW7YsNqBxBq6DsaiFqM` (deadhop's package key), then **Install**.
 
 ## 2. Choose the indexer
 

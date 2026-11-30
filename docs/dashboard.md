@@ -76,7 +76,7 @@ The dashboard's own `config.json` keeps naming the original key (`serverPubkey`)
 
 ## Set up from the dashboard
 
-A service that has never been set up (neither `DEADHOP_ADMINS` nor `DEADHOP_PUBLIC_INVOICING`, and no database yet; `DEADHOP_ELECTRUM` may already be set, as Umbrel and StartOS do) does not exit: it waits idle and writes `setup.json`, the names of the settings it lacks (never a value), next to the dashboard. The page then shows a setup instead of the sign-in, in five steps:
+A service that has never been set up (no operator: `DEADHOP_ADMINS` unset and `DEADHOP_PUBLIC_INVOICING` unset or false, and no database yet; `DEADHOP_ELECTRUM` may already be set, as Umbrel and StartOS do) does not exit: it waits idle and writes `setup.json`, the names of the settings it lacks (never a value), next to the dashboard. The page then shows a setup instead of the sign-in, in five steps:
 
 1. **Network and wallet:** keep the key the wallet service generated, or paste your own (the page shows its first receive address to check in your wallet).
 2. **Chain backend:** your Electrum server, and the command that prints its certificate fingerprint.
