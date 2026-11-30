@@ -29,7 +29,7 @@ You need:
 ## 1. Sideload it
 
 1. Download `deadhop-payments_x86_64.s9pk` (or `_aarch64.s9pk` for an ARM server) from the
-   [latest release](https://github.com/deadhop/deadhop-payments-startos/releases/latest).
+   [releases page](https://github.com/deadhop/deadhop-payments-startos/releases).
 2. In StartOS: **Sideload**, then pick the file, then **Install**.
 
 ## 2. Choose the indexer
@@ -53,7 +53,7 @@ or a pasted key) and the relays. Its last step lists the values for Configure.
 
 ## 4. Configure
 
-In StartOS: **Actions → Configure** (also offered as a task). Enter the values the setup page
+In StartOS: **Actions & Config → Configure** (also offered as a task). Enter the values the setup page
 listed and submit. StartOS restarts the service, and its health check turns to *Serving through
 its relays*.
 

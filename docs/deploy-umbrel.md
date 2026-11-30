@@ -31,7 +31,7 @@ You need:
 
 ## 1. Add the store and install
 
-1. In umbrelOS open the **App Store**, then **⋯ → Community App Stores**.
+1. In umbrelOS open the **App Store** and its **Community App Stores** (in the App Store's menu).
 2. Paste `https://github.com/deadhop/umbrel` and add it.
 3. Open **deadhop**, then **deadhop payments**, and install it.
 
