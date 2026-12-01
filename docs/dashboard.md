@@ -97,7 +97,7 @@ Where the browser's password manager supports the WebAuthn PRF extension (Google
 
 ## Sign in
 
-Choose **Sign in with passkey** if you made a passkey operator during setup or under **Operators** (the button shows where the browser supports it). Or use a browser extension that holds a Nostr key (NIP-07) and choose **Use browser extension**. A key listed in `DEADHOP_ADMINS`, or added under **Operators**, gets the operator view. Use a key made only for this service.
+Choose **Sign in with passkey** if you made a passkey operator during setup or under **Operators** (the button shows where the browser supports it). Or use a browser extension that holds a Nostr key (NIP-07) and choose **Use browser extension**. A key listed in `DEADHOP_ADMINS`, or added under **Operators**, gets the operator view. Use a key made only for this service. With an extension, expect one more signature request per relay connection when a relay asks for NIP-42 AUTH (as [deadhop relay](./relay/index.md) does): it proves your key so the relay delivers the replies addressed to it.
 
 Pasting a secret key also works; the page keeps it in memory only.
 

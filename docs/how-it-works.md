@@ -9,19 +9,22 @@ description: How deadhop receives requests over Nostr, checks proof of work, der
 
 1. A client (the dashboard, or your own) builds an MCP request and signs it as a Nostr event
    of kind 25910 (ContextVM).
-2. The event is NIP-44 encrypted to the service's key and gift-wrapped (NIP-59), then
-   published to the relays the service listens on.
+2. The event is NIP-44 encrypted to the service's key and put in an ephemeral gift wrap
+   (NIP-59, kind 21059), then published to the relays the service listens on. The service
+   ignores persistent gift wraps (kind 1059), which relays keep.
 3. The service, which holds open outbound websocket connections to those relays, receives
    it, unwraps it and identifies the caller by the key that signed the inner event.
 4. The service checks admission (see below), runs the tool, and sends back an encrypted,
-   gift-wrapped response the same way.
+   gift-wrapped response the same way, addressed to the client's key. A relay that asks for
+   NIP-42 AUTH, as [deadhop relay](./relay/index.md) does, delivers it only to a connection
+   that proved that key; deadhop's clients answer the challenge with their session key.
 
 Plaintext requests are refused. The service never accepts an inbound connection.
 
 | Concern | Mechanism |
 | --- | --- |
 | Reachability | Only outbound websocket connections to relays |
-| Confidentiality | NIP-44 encryption with NIP-59 gift wrap on every message |
+| Confidentiality | NIP-44 encryption in an ephemeral NIP-59 gift wrap (kind 21059) on every message; relays see metadata, not content ([What relays can see](./security.md#what-relays-can-see)) |
 | Identity | The Nostr key that signed the request; operators are a configured list of keys |
 | Typed interface | MCP tools with published JSON schemas, a few for invoicing and the rest for operators; unknown fields are rejected |
 | Abuse resistance | NIP-13 proof of work for public invoice creation, then rate limits and caps |

@@ -44,7 +44,7 @@ Addresses must end in `.onion`, `.i2p` or `.fips` respectively. `ws://` is right
 
 **What a cap cannot do.** Each new circuit or destination also gets a fresh per-client event budget (`PUBLIC_EVENTS_PER_MIN`). Up to the cap, an attacker on Tor or I2P can therefore write at the cap times that rate, more than one clearnet address can. A whitelisted service that connects while its network is flooded competes for that network's probation share. If that matters, require proof of work (`MIN_POW`), lower the overlay's cap, or let the service connect over another network.
 
-**AUTH names the network's own address.** A service that authenticates (NIP-42) over Tor names the onion address, over I2P the `.i2p` address, and so on. Clearnet keeps its rule (`DEADHOP_RELAY_PUBLIC_URLS`, or the host dialled).
+**AUTH names the network's own address.** A service or client that authenticates (NIP-42) over Tor names the onion address, over I2P the `.i2p` address, and so on. Clearnet keeps its rule (`DEADHOP_RELAY_PUBLIC_URLS`, or the host dialled).
 
 ## Tor
 

@@ -13,7 +13,7 @@ document is [`SECURITY.md` in deadhop/server](https://github.com/deadhop/server/
 | Benefit | How |
 | --- | --- |
 | No IP address to attack | The service makes outbound connections only. Behind a VPN or Tor, relays see the exit. |
-| End-to-end encryption | NIP-44 with NIP-59 gift wrap. Plaintext requests are refused. |
+| End-to-end encryption | NIP-44 in ephemeral NIP-59 gift wraps (kind 21059), which relays forward and do not keep. Plaintext requests are refused. |
 | No passwords or accounts | Callers are the Nostr key that signed the request. Operators are a list of public keys. |
 | Strictly typed interface | Every tool has a JSON schema; unknown fields rejected; SQL parameterised; internal errors hidden. The dashboard validates every response with strict schemas. |
 | Proof of work and budgets | NIP-13 work on public invoice creation, bound to caller, service and one use; per-key and global rate limits; open-invoice and daily caps. |
@@ -81,6 +81,43 @@ real funds. Treat this as a careful first review, not a certification.
 | Whoever serves the dashboard files or `config.json` | Show customers a different address; capture a pasted operator key | Affect payments made outside the dashboard |
 | Another local user on the server host | Nothing by default (data directory is `0700`, files `0600`) | Read the database or key |
 | Someone who fully compromises the service host | Read all invoice history; steal the service's Nostr key; issue invoices to their own addresses from then on | Spend funds already received |
+
+## What relays can see
+
+Content is always end-to-end encrypted: every request and reply is NIP-44 encrypted inside a
+NIP-59 gift wrap, and plaintext requests are refused. What a relay, or someone subscribed on it,
+can still see is metadata:
+
+- that a key received a message, and when;
+- its rough size;
+- for the relay itself, the IP address of each connection.
+
+On a public relay anyone can subscribe to the service's public key and watch when requests
+arrive and how big they are, and subscribe to a client's key to watch its replies. An
+operator's key is long-lived, so its traffic can be followed over time.
+
+**The service speaks only ephemeral gift wraps** (kind 21059). Relays forward them and do not
+keep them, so no relay holds a copy of a request or a reply to decrypt later if a key ever
+leaks. Persistent gift wraps (kind 1059) are ignored: a client that sends only those gets no
+answer. deadhop's own clients send only kind 21059.
+
+**Recommended:** run [deadhop relay](./relay/index.md) for your service. It delivers each
+message, request or reply, only to a connection that proved with NIP-42 AUTH the key the
+message is addressed to, so other subscribers see nothing (see its
+[quick start](./relay/quickstart.md)). Reach it over Tor, at its `.onion` address
+([Tor, I2P and FIPS](./relay/networks.md)), so the relay does not learn the service's IP address
+either. deadhop's clients answer the AUTH challenge with their session key (with a
+browser-extension or remote signer, that is one more signature request per relay connection).
+Public relays remain fine as a fallback; the trade-off is that their operators and
+subscribers see the metadata above. See [Choosing relays](./configuration.md#choosing-relays).
+
+What remains in every setup:
+
+- A relay you use always sees timing, sizes and the address that connects to it. Running the
+  relay yourself makes that observer you; Tor hides the address.
+- NIP-44 has no forward secrecy. A message someone recorded in transit could be decrypted if
+  the recipient's key later leaked. Ephemeral gift wraps keep relays from storing copies; they
+  cannot stop a relay from recording one.
 
 ## The design claims, one by one
 
@@ -206,7 +243,9 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    to the merchant; pre-signed address attestations from an offline key would.
 
 7. **Relays see metadata.** Message timing, sizes and client IP addresses are visible to
-   relays even though contents are not.
+   relays even though contents are not. On public relays, anyone subscribed to a key sees
+   the timing and sizes of its messages too; deadhop relay delivers each message only to its
+   authenticated recipient. See [What relays can see](#what-relays-can-see).
 
 8. **~~Restart forgets the replay cache.~~ Closed.** The ids of used request events
    are now stored in the database until they can no longer be accepted, so a captured

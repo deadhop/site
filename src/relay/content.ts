@@ -28,7 +28,7 @@ export const relay: Tool = {
     { kicker: 'customer', title: 'Sends a request', body: 'An encrypted ContextVM message to your invoice key. Anyone may, within a budget per address.' },
     { kicker: 'relay', title: 'Hands it to the service alone', body: 'Only a connection that proved the key with NIP-42 AUTH can read it. Nobody else can subscribe to it.' },
     { kicker: 'service', title: 'Answers', body: 'From the authenticated connection. Answers from anyone else are refused.' },
-    { kicker: 'customer', title: 'Gets the answer', body: 'Queued to every subscriber that may read it, without waiting on any socket. Nothing accepted is dropped.' },
+    { kicker: 'customer', title: 'Gets the answer', body: 'Delivered only to a connection that proved the customer’s key, without waiting on any socket. Nothing accepted is dropped.' },
   ],
   gallery: [
     {
@@ -50,7 +50,7 @@ export const relay: Tool = {
   points: [
     { title: 'Nothing dropped', body: '0 of 300,000 round trips lost in the benchmark, with and without floods. Requests that arrive while the service reconnects are held for it.' },
     { title: 'Built for floods', body: 'Per-address connection and write budgets, rate limits, size caps and timeouts. Over a limit, only a whitelisted key that authenticates gets in.' },
-    { title: 'Requests stay private', body: 'No firehose: every subscription names keys, and requests go only to the key they are for.' },
+    { title: 'Messages reach only their recipient', body: 'No firehose: every subscription names keys, and each request or reply goes only to a connection that proved the key it is for.' },
     { title: 'Clearnet, Tor, I2P and FIPS', body: 'Served on any of them, or all at once, through adapters your own daemons forward to. Each network has its own cap and its own numbers.' },
     { title: 'Whitelist, or public on purpose', body: 'Without a whitelist it refuses to start and says what to set. Public mode, for every key under public limits, is a switch you turn on yourself.' },
     { title: 'Small', body: 'One static binary of about 2 MB. About 2.7 MiB of memory idle, no disk, no database, no runtime.' },

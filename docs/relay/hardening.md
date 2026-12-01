@@ -53,8 +53,8 @@ Behind a proxy, every client seems to come from the proxy's address, and per-add
 
 ## What stays out of reach
 
-- **Reading requests.** A request is delivered only to a connection authenticated as its recipient. Subscribing to a service's `#p` without that AUTH gets nothing.
-- **Amplification.** No event is copied to an attacker-chosen crowd: requests go only to their recipient, and replies only come from whitelisted keys.
+- **Reading messages.** A request or a reply is delivered only to a connection authenticated as its recipient. Subscribing to a service's `#p`, or to a client's, without that AUTH gets nothing, so an attacker cannot watch when messages arrive or how big they are.
+- **Amplification.** No message is copied to an attacker-chosen crowd: each one goes only to connections that proved its recipient, and replies only come from whitelisted keys.
 - **Evicting replies.** Requests and replies have separate storage budgets.
 
 ## What it cannot stop

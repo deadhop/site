@@ -59,7 +59,7 @@ All names start with `DEADHOP_RELAY_`.
 | `MAX_EVENT_AGE_SECS` | 600 | 10–604,800 | Oldest request accepted |
 | `MIN_POW` | 0 | 0–32 | NIP-13 bits required on requests |
 | `PROBES_PER_MIN` | 30 | 1–100,000 | Health checks per minute, all addresses together |
-| `STORE_TTL_SECS` | 3,600 | 0–604,800 | How long gift wraps (1059) are kept |
+| `STORE_TTL_SECS` | 3,600 | 0–604,800 | Public mode: how long persistent gift wraps (1059) between keys that are not whitelisted are kept. The relay refuses them for whitelisted keys, so without public mode this has no effect |
 | `HOLD_SECS` | 30 | 0–3,600 | How long ephemeral messages are held for late subscribers |
 | `STORE_MAX_EVENTS` | 20,000 | 0–10,000,000 | Kept events written by whitelisted keys |
 | `PUBLIC_STORE_MAX_EVENTS` | 1,000 | 0–10,000,000 | Kept events written by anyone else (at most 32 MiB with the default size cap) |

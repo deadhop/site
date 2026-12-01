@@ -10,23 +10,26 @@ description: The write and read rules of deadhop relay, how events fan out to su
 Every `EVENT` is judged in order of cost. The cheap checks come first, so junk is refused before it costs a Schnorr signature check.
 
 1. **Time.** More than 15 minutes in the future is refused.
-2. **Announcements** (kinds 0, 10002, 11316–11320): only from a whitelisted key, or, in public mode, from any key at public limits (step 7).
+2. **Announcements** (kinds 0, 10002, 11316–11320): only from a whitelisted key, or, in public mode, from any key at public limits (step 8).
 3. **Other kinds:** only ContextVM messages (25910) and gift wraps (1059, 21059). Anything else is `blocked:`.
-4. **From a whitelisted key**, or on a connection that authenticated as one (NIP-42): accepted. This is how replies get through: a gift-wrapped reply is signed by a random key, so the relay can only know it comes from the service by the connection it arrives on.
-5. **To a whitelisted key** (a `p` tag): a request. It must be at most 32 KiB and at most 10 minutes old, fit within the sender's address budget, and carry proof of work if you require it (NIP-13). If the service's connection is backed up (its queue more than half full), the request is refused with `rate-limited:`; it is not accepted and then lost. `@deadhop/client` reports such a refusal as the service not being reachable, and the customer or dashboard can try again.
-6. **deadhop's relay health check** (a fixed text to one random key): accepted within its own small budget, so the dashboard's relay check works. It is never stored.
-7. **Public mode** (`DEADHOP_RELAY_PUBLIC=on`): anything else is accepted if it is at most `OPEN_MAX_EVENT_BYTES` (128 KiB) and 10 minutes old, fits within the sender's address budget, and carries any proof of work you require. Anyone may read it.
-8. **Otherwise** it is refused: `auth-required:` without AUTH, `restricted:` with AUTH as a key that is not whitelisted.
+4. **Persistent gift wraps** (1059) from a whitelisted key, on a connection authenticated as one, or addressed to one: refused with `blocked:`, asking for kind 21059. Relays keep persistent gift wraps, and NIP-44 has no forward secrecy, so a kept copy could be decrypted if a key ever leaked. deadhop sends only ephemeral gift wraps (21059).
+5. **From a whitelisted key**, or on a connection that authenticated as one (NIP-42): accepted. This is how replies get through: a gift-wrapped reply is signed by a random key, so the relay can only know it comes from the service by the connection it arrives on.
+6. **To a whitelisted key** (a `p` tag): a request. It must be at most 32 KiB and at most 10 minutes old, fit within the sender's address budget, and carry proof of work if you require it (NIP-13). If the service's connection is backed up (its queue more than half full), the request is refused with `rate-limited:`; it is not accepted and then lost. `@deadhop/client` reports such a refusal as the service not being reachable, and the customer or dashboard can try again.
+7. **deadhop's relay health check** (a fixed text to one random key): accepted within its own small budget, so the dashboard's relay check works. It is never stored.
+8. **Public mode** (`DEADHOP_RELAY_PUBLIC=on`): anything else is accepted if it is at most `OPEN_MAX_EVENT_BYTES` (128 KiB) and 10 minutes old, fits within the sender's address budget, and carries any proof of work you require. Persistent gift wraps (1059) are allowed here, between keys that are not whitelisted. A message is read only by its recipient (below); an announcement, by anyone.
+9. **Otherwise** it is refused: `auth-required:` without AUTH, `restricted:` with AUTH as a key that is not whitelisted.
 
 Then duplicates are answered `duplicate:` (and not sent again), and the id and signature are checked.
 
 ## Who may read what
 
 - Every filter must name `#p` or `authors`. There is no firehose.
-- A request (written by anyone, addressed to a whitelisted key) is delivered **only to connections authenticated as that key**. A subscription to a whitelisted key's `#p` waits up to 5 seconds for AUTH, then is closed. deadhop authenticates as soon as it is challenged, so in practice it never waits.
-- Replies and announcements from whitelisted keys go to any matching subscription. The client reading its replies subscribes to its own `#p`.
+- Every ContextVM message and gift wrap (kinds 25910, 1059 and 21059), request or reply, is delivered **only to connections that proved one of its `p` keys** with NIP-42 AUTH. A request reaches only the service it is addressed to, and a reply only the client it is addressed to.
+- Any key may authenticate. A key that is not whitelisted earns only this: it may read the messages addressed to it. It cannot write as a whitelisted key, and gets none of a whitelisted key's privileges: no larger queue, no full history, no reserved connection.
+- A subscription that could read gift wraps addressed to a key the connection has not proved, or that names a whitelisted key's `#p` without its AUTH, waits up to `AUTH_GRACE_SECS` (5 s) for AUTH. Without it, it is closed with `auth-required: reading messages to a key needs AUTH as that key`. Events that arrive meanwhile are held (ephemeral ones for `HOLD_SECS`) and delivered when the AUTH comes. deadhop's service and clients authenticate as soon as they are challenged, so in practice they never wait.
+- Announcements, and the relay health check, go to any matching subscription.
 
-So the costly path, one request copied to many readers, does not exist: a request has exactly one kind of reader.
+So the costly path, one message copied to many readers, does not exist: a message has exactly one kind of reader, its recipient.
 
 ## Fan-out
 
@@ -42,8 +45,8 @@ Everything lives in memory. Nothing is written to disk.
 
 | What | How long |
 | --- | --- |
-| Gift wraps (1059) | `DEADHOP_RELAY_STORE_TTL_SECS` (1 hour) |
-| Ephemeral messages (25910, 21059) | `DEADHOP_RELAY_HOLD_SECS` (30 s), so a reconnecting service still gets them; a connection authenticated as the recipient gets all of them back, not only the newest `MAX_LIMIT` |
+| Persistent gift wraps (1059), public mode only, between keys that are not whitelisted | `DEADHOP_RELAY_STORE_TTL_SECS` (1 hour) |
+| Ephemeral messages (25910, 21059) | `DEADHOP_RELAY_HOLD_SECS` (30 s), so a reconnecting service still gets them; a connection authenticated as the recipient, when that is a whitelisted key, gets all of them back, not only the newest `MAX_LIMIT` |
 | Announcements | the latest per key and kind, until replaced |
 | Event ids | the last 200,000, to answer duplicates |
 
