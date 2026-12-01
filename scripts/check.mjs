@@ -97,6 +97,19 @@ for (const file of pages) {
     expect(exists(abs), where, `broken link ${ref}`);
   }
 
+  // On a docs page, the docs router (VitePress) takes over every click on a link to this
+  // site and looks for the target among the docs pages, unless the link has a target.
+  // So a link that leaves the docs (the landing page, a product page) needs one, or it
+  // shows the docs' 404 although the page exists.
+  if (where.startsWith('/docs/')) {
+    for (const [tag, ref] of html.matchAll(/<a\b[^>]*?\bhref="([^"#]*)[^"]*"[^>]*>/g)) {
+      if (/\btarget=/.test(tag) || /^(mailto:|data:|\/\/)/.test(ref)) continue;
+      if (/^https?:/.test(ref) && !ref.startsWith(SITE)) continue;
+      const url = new URL(ref, new URL(BASE + where.slice(1), SITE));
+      expect(url.pathname.startsWith(`${BASE}docs/`), where, `link ${ref} leaves the docs without target="_self": the docs router shows its 404`);
+    }
+  }
+
   // Every #fragment names an id on its target page.
   for (const [, ref, frag] of html.matchAll(/href="([^"#?]*)(?:\?[^"#]*)?#([^"]+)"/g)) {
     if (/^(https?:|mailto:|\/\/)/.test(ref)) continue;
