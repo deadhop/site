@@ -14,7 +14,7 @@ Follow the same steps with your wallet's key: in step 3 add `DEADHOP_XPUB` from 
 :::
 
 ::: warning Must nobody learn where it runs?
-Set up [Hide the service](./hide.md) before step 4: relays see the address from the first connection.
+Set up [Use Tor or a VPN](./hide.md) before step 4: relays see the address from the first connection.
 :::
 
 ## What you need
@@ -137,7 +137,7 @@ Next:
 
 - Put the dashboard behind HTTPS: [Host the dashboard](./dashboard.md).
 - Move the balance to cold storage on its own: [Sweep to your cold wallet](./wallet/sweep.md).
-- Hide where it runs: [Hide the service](./hide.md). If the location must never show, set that up before step 4: relays see the address from the first connection.
+- Keep the IP address from relays: [Use Tor or a VPN](./hide.md). If it must never show, set that up before step 4: relays see the address from the first connection.
 - Before you share it: [Production checklist](./deployment.md).
 
 ## Tested

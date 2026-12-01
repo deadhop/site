@@ -1,11 +1,11 @@
 ---
-title: Hide the service
-description: Keep relays and everyone else from learning where deadhop runs. Route relay traffic through Tor or a VPN, lock the proxy, choose an offline policy.
+title: Use Tor or a VPN
+description: Keep relays from learning the IP address deadhop runs at. Route relay traffic through Tor or a VPN, lock the proxy, choose an offline policy.
 ---
 
-# Hide the service
+# Use Tor or a VPN
 
-deadhop opens no port, so nobody can connect to it. What remains is the address it connects **from**: every relay it uses sees that IP address. This guide hides it.
+deadhop opens no port, so nobody can connect to it. What remains is the address it connects **from**: every relay it uses sees that IP address. This guide sends relay connections through a proxy, so relays see the proxy's address instead.
 
 ## 1. Send relay traffic through a proxy
 

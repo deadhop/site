@@ -12,13 +12,13 @@ document is [`SECURITY.md` in deadhop/server](https://github.com/deadhop/server/
 
 | Benefit | How |
 | --- | --- |
-| No IP address to attack | The service makes outbound connections only. Behind a VPN or Tor, relays see the exit. |
+| No listening port | The service makes outbound connections only. Behind a VPN or Tor, relays see the exit. |
 | End-to-end encryption | NIP-44 in ephemeral NIP-59 gift wraps (kind 21059), which relays forward and do not keep. Plaintext requests are refused. |
 | No passwords or accounts | Callers are the Nostr key that signed the request. Operators are a list of public keys. |
 | Strictly typed interface | Every tool has a JSON schema; unknown fields rejected; SQL parameterised; internal errors hidden. The dashboard validates every response with strict schemas. |
 | Proof of work and budgets | NIP-13 work on public invoice creation, bound to caller, service and one use; per-key and global rate limits; open-invoice and daily caps. |
 | Replay protection | Every invoice request must be fresh, addressed to this service and unused, operators included. |
-| Cannot spend | Watch-only BIP-84 account key. A compromised host cannot move funds already received. |
+| No spending key in the service | Watch-only BIP-84 account key. A compromised host cannot move funds already received. |
 | Verified payment data | Transactions re-hashed against their ids, duplicates counted once, sums capped, genesis checked on reconnect, failures isolated per invoice. |
 | Safe rendering | Server strings rendered as text only; QR built from a module matrix; the `bitcoin:` link re-derived from the validated address and amount; responses bound to requests. |
 | Small surface | One Rust binary, no HTTP stack, SQLite with `0600` files in a `0700` directory. |
@@ -60,8 +60,10 @@ mitigated and documented below.
 | Dependency advisories (`cargo audit`, `npm audit`) | One applicable advisory found and fixed (SQLite); none open in shipped code. See "Supply chain" |
 
 Not done: an independent review of the remote-management code added on 2026-11-18, fuzzing, a third-party penetration test, a line-by-line audit of dependencies
-(`contextvm-sdk`, `rmcp`, `nostr-sdk`, `rusqlite`, `bitcoin`), or testing on mainnet with
-real funds. Treat this as a careful first review, not a certification.
+(`contextvm-sdk`, `rmcp`, `nostr-sdk`, `rusqlite`, `bitcoin`), or testing on mainnet at
+volume. On mainnet it has so far been run only by its maintainer, with small real payments
+(by 2026-12-01: invoices created and one payment of 16,335 sats received). Treat this as a
+careful first review, not a certification.
 
 ## What is being protected
 

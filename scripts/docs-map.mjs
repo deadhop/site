@@ -46,7 +46,7 @@ export const PRODUCTS = [
       ['xpub/coldcard', 'howto', 'COLDCARD', 'xpub/index'],
       ['xpub/trezor', 'howto', 'Trezor', 'xpub/index'],
       ['xpub/ledger', 'howto', 'Ledger', 'xpub/index'],
-      ['hide', 'howto', 'Hide the service'],
+      ['hide', 'howto', 'Use Tor or a VPN'],
       ['dashboard', 'howto', 'Host the dashboard'],
       ['deployment', 'howto', 'Production checklist'],
       ['integrate', 'howto', 'Add payments to your app'],

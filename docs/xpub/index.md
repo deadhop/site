@@ -5,7 +5,7 @@ description: Give deadhop your wallet's account public key so payments go straig
 
 # Receive to your own wallet
 
-deadhop needs one thing from your wallet: its **account public key** (an `xpub` or `zpub`). From it, the service makes a fresh address for every invoice. The key cannot spend, so a server holding it holds nothing worth stealing. [More on why](../watch-only.md).
+deadhop needs one thing from your wallet: its **account public key** (an `xpub` or `zpub`). From it, the service makes a fresh address for every invoice. The key cannot sign a transaction, so a server holding it cannot move what you received, though it does reveal your addresses and payments. [More on why](../watch-only.md).
 
 The same key, from a different wallet, is what the [sweeping wallet](../wallet/sweep.md) needs as its destination.
 

@@ -5,7 +5,7 @@ description: Why deadhop holds only an account public key, how it turns that key
 
 # Watch-only wallets
 
-deadhop can create addresses for you but can never spend from them. This page explains how, and the one thing it asks of your wallet in return.
+The payment service creates addresses for you but holds no key that can spend from them. This page explains how, and the one thing it asks of your wallet in return.
 
 ## One key, many addresses
 

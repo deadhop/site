@@ -10,7 +10,7 @@ Go through this before the first real payment. Each item links to the guide that
 1. **Run it:** [Docker Compose](./deploy-compose.md) or [systemd](./deploy-systemd.md).
 2. **Your node:** [Connect your Electrum server](./electrum.md).
 3. **Where payments land:** [your own wallet](./xpub/index.md), or the generated one with its words written down.
-4. **Who sees it:** [Hide the service](./hide.md).
+4. **Who sees it:** [Use Tor or a VPN](./hide.md).
 5. **The page:** [Host the dashboard](./dashboard.md).
 
 ## Checklist
