@@ -135,7 +135,7 @@ DEADHOP_PROXY_OFFLINE=kill_switch         # the default: no proxy, no relay conn
 DEADHOP_RELAYS=wss://relay.contextvm.org,ws://<your relay>.onion
 ```
 
-1. [Hide the service](./hide.md): the Tor container and these settings **before the first start**.
+1. [Use Tor or a VPN](./hide.md): the Tor container and these settings **before the first start**.
 2. Optionally, setup 7 with the relay on Tor.
 3. Check the privacy score on the dashboard's Overview.
 

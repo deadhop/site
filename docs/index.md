@@ -5,7 +5,7 @@ description: deadhop documentation. On-chain bitcoin payments from your own node
 
 # deadhop documentation
 
-deadhop takes on-chain bitcoin payments for you from your own node. It never listens on a port: customers and operators reach it only through Nostr relays, with end-to-end encrypted messages ([ContextVM](https://contextvm.org)). It holds only your wallet's public key, so it cannot spend.
+deadhop takes on-chain bitcoin payments for you from your own node. It never listens on a port: customers and operators reach it only through Nostr relays, with end-to-end encrypted messages ([ContextVM](https://contextvm.org)). It holds only your wallet's account public key, not a key that can spend.
 
 <div class="choices">
   <a href="./install.html"><strong>Install it</strong><span>Choose how it runs, where payments land and who creates invoices, then follow the guides for your setup.</span><em>Start here</em></a>
@@ -29,7 +29,7 @@ Every page says at the top which kind it is.
 | | |
 | --- | --- |
 | **Tutorials** | [Try it on regtest](./quickstart.md) · [Your first real payment](./first-payment.md) |
-| **How-to guides** | [Choose a setup](./install.md) · [Docker Compose](./deploy-compose.md) · [systemd](./deploy-systemd.md) · [Your Electrum server](./electrum.md) · [Your own wallet](./xpub/index.md) · [Hide the service](./hide.md) · [Host the dashboard](./dashboard.md) · [Production checklist](./deployment.md) · [Add payments to your app](./integrate.md) |
+| **How-to guides** | [Choose a setup](./install.md) · [Docker Compose](./deploy-compose.md) · [systemd](./deploy-systemd.md) · [Your Electrum server](./electrum.md) · [Your own wallet](./xpub/index.md) · [Use Tor or a VPN](./hide.md) · [Host the dashboard](./dashboard.md) · [Production checklist](./deployment.md) · [Add payments to your app](./integrate.md) |
 | **Explanations** | [How it works](./how-it-works.md) · [Watch-only wallets](./watch-only.md) · [Design decisions](./design.md) · [Security](./security.md) · [Testing](./testing.md) |
 | **Reference** | [Configuration](./configuration.md) · [Commands](./cli.md) · [Tools API](./api.md) · [Roadmap](./roadmap.md) · [Markdown and llms.txt](./agents.md) |
 

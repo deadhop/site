@@ -77,7 +77,7 @@ INFO deadhop::app: first receive address (index 0): check that your wallet lists
 
 Started with no operator (`DEADHOP_ADMINS` unset, and `DEADHOP_PUBLIC_INVOICING` unset or false) on an empty data volume, the service waits in **setup mode** (even with `DEADHOP_ELECTRUM` set): connected to nothing, it logs what is missing and the dashboard shows the setup page. If an operator is set but another required setting is missing, or one is wrong, the service logs which one and restarts until it is fixed.
 
-If nobody must learn where the service runs, set up [Hide the service](./hide.md) before this step.
+If relays must not learn the IP address the service runs at, set up [Use Tor or a VPN](./hide.md) before this step.
 
 ## 4. Write down the recovery phrase
 
