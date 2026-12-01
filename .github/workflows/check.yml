@@ -1,4 +1,4 @@
-# Builds and checks the site on every pull request (deploys happen in site.yml).
+# Builds and checks the site on every pull request (site.yml builds main and hands off the deploy).
 # A lone clone skips the check that docs only name settings the source defines;
 # that one runs in the deadhop workspace.
 name: check

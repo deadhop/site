@@ -1,14 +1,14 @@
-# Builds the landing page and docs and deploys them to bunny.net
-# (bunny sites: storage zone + pull zone, site "deadhop"). Every deploy goes
-# live; roll back with `bunny sites deployments publish --previous --force`.
+# Builds and checks the landing page and docs on every push to main, then
+# hands the commit to the deploy, which runs in another repository: the one
+# named by the DEPLOY_REPO secret, reached with the DEPLOY_TOKEN secret (it
+# receives a repository_dispatch "site-updated" with the commit's sha). Without
+# those secrets, nothing is deployed.
 #
 # Repository settings:
-#   secret   BUNNYNET_API_KEY  bunny.net API key
-#   variable SITE_URL          public origin: https://deadhop.run
-#                              (canonical links, sitemap, Open Graph, llms.txt)
-#
-# The deploy ID is the commit's short sha. Rebuilding the live commit with
-# different output (e.g. after changing SITE_URL) is refused, so push a commit.
+#   secret   DEPLOY_REPO   owner/name of the repository that deploys the site
+#   secret   DEPLOY_TOKEN  token allowed to send it a repository_dispatch
+#   variable SITE_URL      public origin: https://deadhop.run
+#                          (canonical links, sitemap, Open Graph, llms.txt)
 name: site
 
 on:
@@ -19,18 +19,9 @@ on:
 permissions:
   contents: read
 
-# Deploys serialize and are never cancelled: a cancelled upload would leave a
-# half-written deploy directory behind.
-concurrency:
-  group: bunny-sites
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write # records the deploy in the repo's Environments
     env:
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
@@ -46,12 +37,13 @@ jobs:
         run: npm run build
       - name: Check (links, metadata, llms.txt, sitemap, brand copies)
         run: npm run check
-      - uses: BunnyWay/actions/deploy-site@deploy-site_0.1.2
-        with:
-          site: deadhop
-          directory: dist
-          api_key: ${{ secrets.BUNNYNET_API_KEY }}
-          # 0.21 and later keep the paths excluded from the "serve the published
-          # deploy" edge rule (/.well-known/lnurlp/*, routed to another origin);
-          # the action's default (0.19) predates that.
-          cli_version: "0.23"
+      - name: Hand the commit to the deploy
+        env:
+          DEPLOY_REPO: ${{ secrets.DEPLOY_REPO }}
+          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_REPO" ] || [ -z "$GH_TOKEN" ]; then
+            echo "::notice::DEPLOY_REPO or DEPLOY_TOKEN not set: built and checked, not deployed"
+            exit 0
+          fi
+          gh api "repos/$DEPLOY_REPO/dispatches" -f event_type=site-updated -f "client_payload[sha]=$GITHUB_SHA"
