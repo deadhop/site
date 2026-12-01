@@ -42,6 +42,13 @@ export const deadhop = createDeadhop({
 `createDeadhop` connects only when it is first used and keeps one connection, so create
 it once per page (or per process) and pass it to every component.
 
+On the wire, the client sends every message in an ephemeral gift wrap (kind 21059), the only
+kind the service answers, and answers a relay's NIP-42 AUTH challenge with its session key, the
+key replies are addressed to. [deadhop relay](./relay/index.md) delivers a reply only to a
+connection that proved that key; relays that never ask see no change. With a browser-extension
+or remote signer, the AUTH is one more signature request per relay connection. Writing your
+own ContextVM client instead? See [Tools API](./api.md#connecting).
+
 ### Develop against a local service
 
 [Try it on regtest](./quickstart.md) runs a service on your machine with test bitcoin.

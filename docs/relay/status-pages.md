@@ -38,7 +38,7 @@ When the relay is also served on Tor, I2P or FIPS, the operator page adds links 
 
 | Path | Listener | What |
 | --- | --- | --- |
-| `/` with `Accept: application/nostr+json` | main | NIP-11: name, description, supported NIPs (1, 11, 13, 42, 59), limits, retention |
+| `/` with `Accept: application/nostr+json` | main | NIP-11: name, description, supported NIPs (1, 11, 13, 42, 59), limits, retention (kind 1059 is listed only in public mode) |
 | `/stats.json` | main | The public numbers and the last hour |
 | `/stats.json` | operator | Adds a `networks` list (per-network numbers and history) when the relay is served on more than clearnet |
 | `/stats.json` | operator | Everything on the operator page |

@@ -52,6 +52,29 @@ All configuration is environment variables. Nothing has a network-reaching defau
 At least one of `DEADHOP_ADMINS` or `DEADHOP_PUBLIC_INVOICING=true` is required.
 `DEADHOP_ADMINS` accepts hex, `npub` and `nprofile` keys, with or without `nostr:`.
 
+## Choosing relays
+
+Every relay in `DEADHOP_RELAYS` carries your requests and replies. It cannot read them (they
+are NIP-44 encrypted in gift wraps), but it sees metadata: that a key received a message, when,
+and its rough size. On a public relay, anyone can also subscribe to your service's key, or to a
+client's key, and watch the same.
+
+The recommended setup:
+
+- **Run [deadhop relay](./relay/index.md) for your service** and list it in `DEADHOP_RELAYS`. It
+  delivers each message only to a connection that proved, with NIP-42 AUTH, the key the message
+  is addressed to, so other subscribers see nothing. See its [quick start](./relay/quickstart.md).
+- **Reach it over Tor.** Serve the relay as an onion service ([Tor, I2P and FIPS](./relay/networks.md))
+  and list its `ws://….onion` address, with `DEADHOP_PROXY=socks5://127.0.0.1:9050` (see
+  [Proxy](#proxy)), so the relay never learns the service's IP address. Browsers cannot dial
+  an onion address: give your pages and the dashboard the same relay's `wss://` address. One
+  relay serves both, and a message sent on one reaches its recipient on the other.
+- **Keep a public relay or two as a fallback.** They work, and the service sends each reply to
+  every relay. The trade-off is that their operators, and anyone subscribed to your keys there,
+  see the metadata above.
+
+See [What relays can see](./security.md#what-relays-can-see) for what remains in every setup.
+
 ## Changing settings from the dashboard
 
 Operators can change the relays, proxy, proof of work, rate limits, amount and lifetime

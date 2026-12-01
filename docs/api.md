@@ -16,19 +16,32 @@ TypeScript SDK:
 
 ```ts
 import { Client } from '@contextvm/mcp-sdk/client/index.js';
-import { EncryptionMode, NostrClientTransport, PrivateKeySigner } from '@contextvm/sdk';
+import { EncryptionMode, GiftWrapMode, NostrClientTransport, PrivateKeySigner } from '@contextvm/sdk';
 
 const transport = new NostrClientTransport({
   signer: new PrivateKeySigner(myHexSecretKey),
   relayHandler: ['wss://relay.one.example'],
   serverPubkey: SERVICE_PUBKEY_HEX,
   encryptionMode: EncryptionMode.REQUIRED, // the service refuses plaintext
+  giftWrapMode: GiftWrapMode.EPHEMERAL, // the service answers only kind 21059
 });
 const client = new Client({ name: 'my-shop', version: '1.0.0' });
 await client.connect(transport);
 
 const info = await client.callTool({ name: 'get_info', arguments: {} });
 ```
+
+Two rules for any ContextVM client:
+
+- **Send ephemeral gift wraps (kind 21059).** The service ignores persistent ones
+  (kind 1059), which relays keep: a client that sends only those gets no answer. With the SDK's
+  default mode the first message may go out as kind 1059, so set `GiftWrapMode.EPHEMERAL`.
+- **Answer NIP-42 AUTH with the key you call with.** [deadhop relay](./relay/index.md)
+  delivers a reply only to a connection that proved the key it is addressed to, with a kind
+  22242 event signed by that key. The ContextVM SDK does not answer AUTH challenges by itself;
+  `@deadhop/client` and deadhop's [Python](https://github.com/deadhop/client-py),
+  [Go](https://github.com/deadhop/client-go) and [Rust](https://github.com/deadhop/client-rs) clients do. Through relays that never
+  ask, nothing changes.
 
 A non-operator calling `create_invoice` must mine NIP-13 proof of work into the signed
 request event: add a `["nonce", "<counter>", "<target bits>"]` tag and vary the counter until
