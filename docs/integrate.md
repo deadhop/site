@@ -82,6 +82,12 @@ Nothing to configure in your app: the service tells each client how much work it
 Operators owe none. To make it faster, see
 [Faster proof of work](#faster-proof-of-work-notemine).
 
+While the service sees invoice spam, its [spam shield](./configuration.md#spam-shield)
+may also ask for one quick check before it makes the invoice. The components show it in
+place of the invoice: a small picture puzzle, or *Let this device do the work* for anyone
+who cannot see it, and then the invoice straight away. Nothing to configure in your app
+either; operators are never checked.
+
 ### 2. Your backend creates them (operator key)
 
 Your server creates the invoice with an operator key and hands its id to the page. The
@@ -203,7 +209,12 @@ To use a different miner, pass any function of type `Miner` (exported from
 - No inline styles or injected scripts: the components run under a strict
   Content-Security-Policy. Your page needs `connect-src` to allow `wss:` (the relays),
   and `img-src data:` only if you add images of your own that need it. With notemine,
-  also `worker-src blob:` and `'wasm-unsafe-eval'` (see above).
+  also `worker-src blob:` and `'wasm-unsafe-eval'` (see above). The spam check's device
+  work also runs in workers from `blob:` URLs; without `worker-src blob:` it runs on the
+  main thread.
+- The spam check's pictures are painted onto a `<canvas>` in the colours of
+  `--deadhop-check-0` to `--deadhop-check-3` (background, noise, secondary ink, ink);
+  keep them high in contrast.
 - The QR code is an SVG drawn from the invoice's `bitcoin:` URI. The client checks that
   the URI pays exactly the address and amount shown.
 - The memo is written by whoever created the invoice. The components show it as plain

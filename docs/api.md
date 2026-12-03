@@ -79,13 +79,14 @@ Operators, and the public when `public_invoicing` is on (with proof of work).
 | `memo` | string, optional | Note stored with the invoice, at most 200 characters, no control or invisible characters |
 | `expiry_secs` | integer, optional | Lifetime in seconds, from 60 up to `max_expiry_secs` |
 | `key` | string, optional | The invoice key to book it to. Left out, it is the key the request came in on. On an invoice key only that key may be named; operators on the administration key may name any invoice key in use (left out: the original one). See [Invoice keys](#invoice-keys). |
+| `challenge` | object, optional | The answer to a [check](#checks): `token`, `nonce`, and `answer` for a puzzle. Send it only in reply to a challenge |
 
 Returns an **Invoice**:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | string | 32 lowercase hex characters (128 random bits). Whoever holds it can read the invoice. |
-| `address` | string | Fresh native segwit address |
+| `address` | string | Native segwit address: a fresh one, unless the operator turned on [address reuse](./configuration.md#address-reuse) |
 | `amount_sat` | integer | Requested amount |
 | `memo` | string | Note, empty if none |
 | `status` | string | `pending`, `detected`, `confirmed` or `expired` |
@@ -107,7 +108,7 @@ Operators only. Newest first.
 | Argument | Type | Meaning |
 | --- | --- | --- |
 | `status` | string, optional | Only invoices in this state |
-| `before` | integer, optional | Only derivation indices below this (pagination cursor) |
+| `before` | integer, optional | Pagination cursor: the `next_before` of the previous page |
 | `limit` | integer, optional | Page size, 1 to 200, default 50 |
 | `key` | string, optional | Only invoices of this invoice key |
 | `with_key` | boolean, optional | Add `key` (the invoice key it came in on) to each entry |
@@ -144,6 +145,9 @@ recorded in the audit log.
 | `get_settings` | none | `settings` (live), `defaults` (environment), `overridden` (names), `fixed` (host-only values), `operators`, `restart_pending`, `warnings` |
 | `update_settings` | `patch`: only the settings to change; `sweep` and `proxies` may be partial; `proxies.list` replaces the whole proxy list (entries `{ id?, name?, url, i2p? }`; a new entry may bring its own `id` (`[a-z0-9_-]`, at most 24) so that groups, rules and the default route in the same patch can name it, or have one made; a url shown with `***` keeps its saved password); `proxy: ""` (the old single-address form) still works | Same as `get_settings` |
 | `reset_settings` | none | Same as `get_settings` |
+| `get_shield` | none | `status` (`state`: `calm`, `challenging` or `cooling`; `detected`; `since`; `level`, the bits of work added; `baseline_per_hour`; `signals` `{ rate_ratio, rate_raised, unpaid_share, unpaid_raised, watched, watch_raised }`; `counts` `{ challenged, passed_puzzle, passed_work, wrong, refused }` since it last went up; `hold` `{ up, until }` or null; `series` of `{ at, attempts, admitted }` per minute for 6 hours), `settings` and `defaults` (`{ mode, sensitivity, cooldown_secs, pass_secs, pass_invoices, puzzles, random, work_bits, address_pool }`), `pool` `{ size, members, busy, retired, reused }` |
+| `update_shield` | any of `settings` (the shield settings to change, not `address_pool`), `hold` `{ up, for_secs }` (1 to 86400: keep it up or lowered), `release_hold: true`, `reset: true` (back to the environment, keeping the pool) | Same as `get_shield` |
+| `update_address_pool` | `enabled`, optional `size` (5 to 1000, default 20); turning it on needs `acknowledge: "addresses-are-public"`, see [Address reuse](./configuration.md#address-reuse) | Same as `get_shield` |
 | `list_invoice_keys` | optional `since` (unix seconds: count only invoices created since then) | `{ keys, max_keys, since }`; each key `{ id, label, description, color, name, public_invoicing, announce, created_at, created_by, archived_at, pubkey, original, relays, totals }`, where `totals` is `{ pending, detected, confirmed, expired, confirmed_sat, detected_sat, last_paid_at }`. The original key comes first, then the added ones, archived ones included |
 | `add_invoice_key` | `id` (2 to 24 of `a-z`, `0-9`, `-`, starting with a letter; permanent), `label`, optional `description`, `color` (0 to 7), `name` (the service name this key gives; empty: the service's), `public_invoicing` (default true), `announce` (default false), `copy_from` (the invoice key whose relays and routes it starts with, default `invoices`; `""`: none) | Same as `list_invoice_keys` |
 | `update_invoice_key` | `id`, then any of `label`, `description`, `color`, `name`, `public_invoicing`, `announce` (on `invoices` only the first three) | Same as `list_invoice_keys` |
@@ -198,6 +202,62 @@ serving, keeps its invoices (still watched for late payments) and can be restore
 npub. `get_info` on an added key reports its own `name` and `public_invoicing` (off if either
 the key or the service has it off); the shape of every public answer is unchanged.
 
+## Checks
+
+While the [spam shield](./configuration.md#spam-shield) is up, a public `create_invoice` without
+a pass fails with `capacity`, and `data.challenge` holds a check:
+
+```json
+{
+  "code": -32005,
+  "message": "a check is needed: see data.challenge",
+  "data": {
+    "code": "capacity",
+    "challenge": {
+      "v": 1,
+      "token": "AQ7f…",
+      "expires_at": 1764770400,
+      "work_bits": 24,
+      "pass_secs": 600,
+      "pass_invoices": 3,
+      "retry": false,
+      "puzzle": {
+        "kind": "count", "of": "circle", "work_bits": 20, "input": "number",
+        "image": { "w": 200, "h": 100, "depth": 2, "px": "AAAA…" }
+      }
+    }
+  }
+}
+```
+
+Send the same `create_invoice` again, in a new request event, with `challenge`:
+
+- **Work route** (`{ token, nonce }`), for apps and agents: find a `nonce` (1 to 16 lowercase
+  hex characters, a big-endian 64-bit number) such that SHA-256 of the token's bytes
+  (base64url-decoded) followed by the nonce's 8 bytes has at least `work_bits` leading zero
+  bits.
+- **Puzzle route** (`{ token, nonce, answer }`), for people: the puzzle's answer, with work of the
+  puzzle's own `work_bits`.
+
+A puzzle is a 2-bit greyscale bitmap: 4 pixels a byte, row by row, the first pixel in the top two
+bits. Each pixel is a level from 0 (background) to 3 (ink).
+
+| `kind` | `input` | Answer |
+| --- | --- | --- |
+| `characters` | `text` (`length` 5) | the five characters |
+| `upright` | `turn` (`turn.steps` 24) | clockwise 15° turns that make it upright |
+| `odd` | `choose` (`tiles`: 12 bitmaps, choose 2) | the two tile numbers, 0 to 11, as `a,b` |
+| `count` | `number` | how many filled shapes of the kind in `of` |
+
+- **One try per token.** A token is bound to the key that asked and can be tried once. A wrong
+  or late answer gets a new challenge with `retry: true`.
+- **A pass.** Passing lets the same key create invoices unchecked for `pass_secs`, or for
+  `pass_invoices` invoices, whichever ends first.
+- **When `work_bits` or `puzzle` is missing,** the operator turned that route off.
+- **`capacity` without a challenge** means the backstop refused: try later.
+
+The deadhop clients and widgets handle all of this.
+
 ## Errors
 
 Errors are JSON-RPC errors with a stable `data.code`. Internal error text never reaches the
@@ -210,7 +270,7 @@ caller.
 | -32002 | `not_found` | No invoice with that id |
 | -32003 | `pow_rejected` | Missing or insufficient work, stale, replayed or not addressed to this service |
 | -32004 | `rate_limited` | A rate limit was hit; retry later |
-| -32005 | `capacity` | Open-invoice or daily cap reached |
+| -32005 | `capacity` | With `data.challenge`: a [check](#checks) is needed. Without: the watched-invoice or daily cap was reached |
 | -32006 | `paused` | Invoicing is stopped by an operator |
 | -32603 | `internal` | Something failed on the service side |
 

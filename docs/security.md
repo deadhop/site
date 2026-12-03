@@ -172,7 +172,7 @@ Severity is the reviewer's. "Fixed" means changed in code and covered by a test.
 
 | # | Finding | Status |
 | --- | --- | --- |
-| 4 | **Public invoicing could be exhausted cheaply**: the per-minute budget, the open-invoice slots, and (unboundedly) address indices. | **Partly fixed.** New daily cap on invoices (`DEADHOP_MAX_INVOICES_PER_DAY`, default 2000) bounds address-index growth; the public can no longer hold a slot longer than the default expiry; a rate-limited request no longer wastes its proof of work. A funded attacker can still deny *public* invoicing. See "Open risks". |
+| 4 | **Public invoicing could be exhausted cheaply**: the per-minute budget, the open-invoice slots, and (unboundedly) address indices. | **Partly fixed.** The public can no longer hold a slot longer than the default expiry, and a rate-limited request no longer wastes its proof of work. Since 0.2.0 the [spam shield](./configuration.md#spam-shield) checks requests instead of refusing them, so one spammer no longer turns every customer away. The daily cap (once 2,000) is off by default, and the backstop counts every watched invoice. A funded attacker can still pay its way to the backstop. See "Open risks". |
 | 5 | **Operator requests had no replay or audience protection.** Operators skipped the proof-of-work check, which was also the only freshness and replay check. A signed operator `create_invoice` captured anywhere could be re-wrapped and replayed without limit. | **Fixed.** Every invoice creation, operator or not, must carry a request event that is addressed to this service (`p` tag), of the ContextVM kind, fresh, and never seen before. Operators are exempt only from the work. Test: `operator_requests_cannot_be_replayed_or_borrowed`. |
 | 6 | **Unauthenticated callers could impose unbounded work**: 100 MiB oversized-transfer reassembly was enabled, read-only tools were unthrottled, and junk events flooded the log. | **Fixed where it is ours.** Oversized transfer is disabled; every tool call by the public draws on a request budget (`DEADHOP_RATE_REQUESTS_PER_MIN`, default 1200, and 120 per key); the transport and MCP libraries' logging is off by default, since both write a line for every junk event or refused request. Remaining: a per-client set inside the transport library grows by one entry per distinct key (upstream). |
 
@@ -219,17 +219,32 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    production service at a public Electrum server. Removing this trust means verifying
    merkle proofs against a validated header chain, which is not built.
 
-2. **Public invoicing can be denied by a modest attacker.** Thirty invoices a minute costs
-   an attacker well under 1 MH/s. Operator invoicing is unaffected, so the robust setup for
-   a shop is: public invoicing **off**, and the shop's back end holds an operator key. If
-   you need public invoicing, raise `DEADHOP_POW_BITS` (each extra bit doubles the cost for
-   attackers and customers alike) and expect it to be degradable.
+2. **Public invoicing can be slowed, and denied by a funded attacker.** Nostr keys are free and
+   relays hide addresses, so there is no per-sender limit. The [spam shield](./configuration.md#spam-shield)
+   makes every invoice cost something instead:
+   - While it is up, a request needs a pass, a solved puzzle plus a little work, or about 16 M
+     hashes of work (24 bits).
+   - The work rises while spam continues, up to 28 bits, and a pass covers at most 3 invoices.
+   - Honest customers wait a few seconds instead of being refused.
+
+   What it cannot stop:
+   - **Paying the price.** Self-hosted puzzles slow down scripts, not image-recognition models or
+     captcha-solving services. Work is cheap on GPUs. Someone willing to pay can still fill the
+     backstop (`DEADHOP_MAX_OPEN_INVOICES` watched invoices), and then the public is refused until
+     those leave the watched window.
+   - **Holding the shield up.** At low traffic, about a hundred verified requests an hour keep it
+     up. Customers then pass a check, and apps that cannot answer checks fail while it lasts.
+
+   Operator invoicing is unaffected, so the most robust setup for a shop is still public
+   invoicing **off**, with the shop's back end holding an operator key.
 
 3. **Address gap.** Every invoice uses the next address, paid or not. Wallets only look a
    limited number of unused addresses ahead (often 20). With many unpaid invoices, a real
    payment can land beyond that and not show in your wallet until you raise its gap limit.
-   The funds are safe; they are just not displayed. Raise the gap limit in your wallet, and
-   keep `DEADHOP_MAX_INVOICES_PER_DAY` as low as your business allows.
+   The funds are safe; they are just not displayed. Raise the gap limit in your wallet. The
+   backstop bounds growth to about `DEADHOP_MAX_OPEN_INVOICES` addresses per watched window
+   (the default expiry plus `DEADHOP_LATE_GRACE_SECS`). [Address reuse](./configuration.md#address-reuse)
+   bounds it to the pool's size, at a real cost to privacy.
 
 4. **Unconfirmed payments can vanish.** `detected` means seen, not paid. Release goods on
    `confirmed`, and use more than one confirmation for amounts worth a miner's effort.
@@ -254,8 +269,9 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    request cannot be replayed after a restart either. The original note: a request event still inside its 10-minute
    freshness window can be replayed once after a restart. The rate limits still apply.
 
-9. **Database growth is bounded per day but never pruned.** At the default cap that is at
-   most 2000 rows a day.
+9. **Database growth is bounded but never pruned.** The backstop allows about
+   `DEADHOP_MAX_OPEN_INVOICES` new rows per watched window (5,000 a day at the defaults), and
+   much fewer while the shield prices spam. A row is a few hundred bytes.
 
 10. **A generated wallet's recovery phrase is on the host.** If you leave `DEADHOP_XPUB`
    unset, the `wallet` service generates the wallet and keeps its 24-word phrase in its
@@ -288,6 +304,12 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    sweep from a wallet you control. CoinJoin peers see the output address registered with
    the pool, and the pool's relay sees when messages are sent. Use `DEADHOP_WALLET_PROXY`
    (Tor) to hide your IP from the relay and from PayJoin receivers.
+
+12. **Address reuse is a privacy loss by design.** With `DEADHOP_ADDRESS_POOL` set, everyone who
+   paid a pool address can see every other payment to it, payers to one address are linked for
+   good, and a payment that arrives after the address went to a new invoice is credited to that
+   invoice. It is off unless the operator acknowledges this; see
+   [Address reuse](./configuration.md#address-reuse).
 
 ## Remote management
 
