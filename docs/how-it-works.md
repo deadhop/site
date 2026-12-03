@@ -72,7 +72,7 @@ operator request cannot be replayed.
 
 ## Addresses
 
-`DEADHOP_XPUB` is a BIP-84 account key (`xpub`/`zpub`, or `tpub`/`vpub` on test networks).
+`DEADHOP_XPUB` is a BIP-84 account key (`xpub`/`zpub`, or `tpub`/`vpub` on test networks), of an account [no other wallet uses](./watch-only.md#an-account-of-its-own).
 Leave it unset under Compose and the offline `wallet` service generates a 24-word wallet,
 keeps the phrase to itself (no network, its own volume) and passes only the account key on;
 `deadhop wallet export` prints the phrase so the funds can be spent from any wallet app.

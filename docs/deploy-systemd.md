@@ -7,7 +7,7 @@ description: Build the deadhop binary, give it its own user, an environment file
 
 One binary, about 8 MB, with SQLite inside. No Docker.
 
-Under systemd, give the service your own wallet's account key (`DEADHOP_XPUB`). The generated wallet, kept in a container with no network, is set up by [Docker Compose](./deploy-compose.md).
+Under systemd, give the service the account key (`DEADHOP_XPUB`) of an account in your own wallet that [only deadhop uses](./watch-only.md#an-account-of-its-own). The generated wallet, kept in a container with no network, is set up by [Docker Compose](./deploy-compose.md).
 
 ## 1. Build it
 

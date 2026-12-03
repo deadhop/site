@@ -25,7 +25,7 @@ You need:
 
 - umbrelOS 2.0 or later, with **Bitcoin Node** and **Electrs** or **Fulcrum** (Umbrel offers to
   install one if you have none). Wait until both are synced.
-- Your wallet's **account public key** (xpub or zpub): [Receive to your own wallet](./xpub/index.md)
+- The **account public key** (xpub or zpub) of an account only deadhop uses: [Receive to your own wallet](./xpub/index.md)
   shows where your wallet keeps it.
 - A browser that can make a passkey, or a Nostr extension: it is how you sign in.
 

@@ -30,7 +30,7 @@ document is [`SECURITY.md` in deadhop/server](https://github.com/deadhop/server/
 The core idea holds up: a payment service that only makes outbound connections to Nostr
 relays has no network address to attack, and with a watch-only wallet a full compromise of
 the service cannot spend funds. That stays true when the wallet is generated for you: the
-recovery phrase is kept by a separate container with no network (see open risk 10).
+recovery phrase is kept by a separate container with no network (see open risk 11).
 
 What the idea does **not** give you for free:
 
@@ -246,34 +246,42 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    (the default expiry plus `DEADHOP_LATE_GRACE_SECS`). [Address reuse](./configuration.md#address-reuse)
    bounds it to the pool's size, at a real cost to privacy.
 
-4. **Unconfirmed payments can vanish.** `detected` means seen, not paid. Release goods on
+4. **Another wallet on the same account.** deadhop and a wallet that watches the same account
+   both hand out its addresses, and neither knows which the other gave out. A payment to that
+   wallet can land on an address an open invoice waits on and count as the customer's, and the
+   account key shows the server that wallet's whole history. deadhop ignores payments confirmed
+   more than six blocks before an invoice was made, and the privacy audit flags payments on
+   addresses it has not handed out yet; neither catches a payment made after the invoice.
+   Give deadhop an [account of its own](./watch-only.md#an-account-of-its-own).
+
+5. **Unconfirmed payments can vanish.** `detected` means seen, not paid. Release goods on
    `confirmed`, and use more than one confirmation for amounts worth a miner's effort.
 
-5. **Whoever serves the dashboard is trusted by its users.** A tampered page or
+6. **Whoever serves the dashboard is trusted by its users.** A tampered page or
    `config.json` can show a different address. Host it yourself, send security headers, and
    publish the service's `npub` somewhere customers can compare. Operators should sign in
    with a browser extension and a key made only for this service.
 
-6. **A compromised service host can redirect future payments** by issuing invoices to
+7. **A compromised service host can redirect future payments** by issuing invoices to
    addresses of the attacker's choosing, and can read invoice history. It cannot move funds
    already received. Nothing in the protocol lets a customer verify that an address belongs
    to the merchant; pre-signed address attestations from an offline key would.
 
-7. **Relays see metadata.** Message timing, sizes and client IP addresses are visible to
+8. **Relays see metadata.** Message timing, sizes and client IP addresses are visible to
    relays even though contents are not. On public relays, anyone subscribed to a key sees
    the timing and sizes of its messages too; deadhop relay delivers each message only to its
    authenticated recipient. See [What relays can see](#what-relays-can-see).
 
-8. **~~Restart forgets the replay cache.~~ Closed.** The ids of used request events
+9. **~~Restart forgets the replay cache.~~ Closed.** The ids of used request events
    are now stored in the database until they can no longer be accepted, so a captured
    request cannot be replayed after a restart either. The original note: a request event still inside its 10-minute
    freshness window can be replayed once after a restart. The rate limits still apply.
 
-9. **Database growth is bounded but never pruned.** The backstop allows about
+10. **Database growth is bounded but never pruned.** The backstop allows about
    `DEADHOP_MAX_OPEN_INVOICES` new rows per watched window (5,000 a day at the defaults), and
    much fewer while the shield prices spam. A row is a few hundred bytes.
 
-10. **A generated wallet's recovery phrase is on the host.** If you leave `DEADHOP_XPUB`
+11. **A generated wallet's recovery phrase is on the host.** If you leave `DEADHOP_XPUB`
    unset, the `wallet` service generates the wallet and keeps its 24-word phrase in its
    own volume. That container has no network, and the internet-facing payment service
    only ever sees the public key, so compromising the payment service still cannot spend.
@@ -283,7 +291,7 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    the balance small and sweep it to your own wallet regularly. For larger amounts, set
    `DEADHOP_XPUB` to a wallet whose keys never touch the host.
 
-11. **The sweeper holds the spending keys on a networked process.** The optional
+12. **The sweeper holds the spending keys on a networked process.** The optional
    `sweeper` service (`deadhop-wallet`, compose profile `sweep`) reads the recovery phrase,
    read-only, so that it can sign. Unlike the offline `wallet` service, it has network
    access: Electrum, and the PayJoin receiver or the CoinJoin relay. A compromise of that
@@ -305,7 +313,7 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    the pool, and the pool's relay sees when messages are sent. Use `DEADHOP_WALLET_PROXY`
    (Tor) to hide your IP from the relay and from PayJoin receivers.
 
-12. **Address reuse is a privacy loss by design.** With `DEADHOP_ADDRESS_POOL` set, everyone who
+13. **Address reuse is a privacy loss by design.** With `DEADHOP_ADDRESS_POOL` set, everyone who
    paid a pool address can see every other payment to it, payers to one address are linked for
    good, and a payment that arrives after the address went to a new invoice is credited to that
    invoice. It is off unless the operator acknowledges this; see

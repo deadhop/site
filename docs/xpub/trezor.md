@@ -11,6 +11,12 @@ These steps follow [Trezor's guides](https://trezor.io/guides) for Trezor Suite.
 
 Trezor Suite calls BIP-84 **SegWit**, not "Native SegWit", and it is the default. **Legacy SegWit** is BIP-49 and is not the one. An account's type cannot be changed after it is created ([manage accounts](https://trezor.io/guides/trezor-suite/manage-accounts-in-trezor-suite)). The first SegWit account, "Bitcoin account #1", is `m/84'/0'/0'`.
 
+### An account only for deadhop
+
+If this Trezor is new and only for deadhop, "Bitcoin account #1" is the one. If you already receive on it, add a SegWit account: the plus icon next to **Accounts** in the sidebar, then **Add** next to Bitcoin ([manage accounts](https://trezor.io/learn/a/manage-accounts-in-trezor-suite)). Trezor's guide says "a new account becomes available only once the previous one has a transaction history". The second SegWit account, "Bitcoin account #2", is `m/84'/0'/1'`.
+
+Write down which account deadhop uses. When the device connects, Suite finds the accounts that have payments by itself.
+
 ## 2. Copy the public key
 
 Select the account, open the **Details** tab and choose **Show public key**. The key appears in Suite and on the device as text and QR; check that they match ([what is a public key](https://trezor.io/learn/supported-assets/bitcoin/what-is-a-public-key-xpub)). The Details tab also shows the derivation path: it must be `m/84'/0'/0'` (or `m/84'/0'/1'` for a second account).

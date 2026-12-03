@@ -14,7 +14,7 @@ All configuration is environment variables. Nothing has a network-reaching defau
 | `DEADHOP_RELAYS` | required | Comma-separated `wss://` relay URLs. On mainnet plain `ws://` is accepted only for a relay on this machine, or on Tor (`.onion`), I2P (`.i2p`) or FIPS (`.fips`), which encrypt the connection themselves; those need a proxy that can reach them |
 | `DEADHOP_ELECTRUM` | required | Electrum server: `host:port` (plain TCP) or `tls://host:port` |
 | `DEADHOP_ELECTRUM_CERT_SHA256` | none | Pin the server's TLS certificate: SHA-256 fingerprint(s), comma-separated |
-| `DEADHOP_XPUB` | see below | Your wallet's BIP-84 **account** key (`xpub`/`zpub`, or `tpub`/`vpub` on test networks). Unset: one is generated (Compose) |
+| `DEADHOP_XPUB` | see below | The BIP-84 **account** key (`xpub`/`zpub`, or `tpub`/`vpub` on test networks) of an account [used only by deadhop](./watch-only.md#an-account-of-its-own). Unset: one is generated (Compose) |
 | `DEADHOP_XPUB_FILE` | none | Read the account key from this file when `DEADHOP_XPUB` is unset (the wallet service writes it) |
 | `DEADHOP_INDEX_FILE` | none | Write the next unused address index here after every poll, for the sweeping wallet's scan (Compose sets it) |
 | `DEADHOP_NETWORK` | `bitcoin` | `bitcoin`, `testnet`, `signet` or `regtest` |

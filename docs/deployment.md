@@ -20,6 +20,7 @@ Go through this before the first real payment. Each item links to the guide that
 - [ ] Either `DEADHOP_XPUB` is your wallet's BIP-84 account key and the first receive
       address logged at startup appears in that wallet, or the wallet was generated and its
       recovery phrase has been exported (`deadhop wallet export`) and stored offline
+- [ ] An account used only by deadhop: no other wallet hands out its addresses ([why](./watch-only.md#an-account-of-its-own))
 - [ ] Wallet gap limit raised: every invoice uses a new address, paid or not ([why](./watch-only.md#the-gap-limit))
 - [ ] Public invoicing off unless you need it; `DEADHOP_POW_BITS` at 20 or more if on
 - [ ] `DEADHOP_MIN_CONFIRMATIONS` chosen for your amounts

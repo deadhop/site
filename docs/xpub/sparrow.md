@@ -15,9 +15,15 @@ With a hardware wallet, choose **Connected Hardware Wallet** (plugged in over US
 
 On an existing wallet, the **Settings** tab shows the policy and script type. It must read Single Signature and Native Segwit (P2WPKH).
 
+### An account only for deadhop
+
+If this wallet is new and only for deadhop, its first account is the one. If you already receive on it, add an account: on the **Settings** tab, **Add Account…** at the bottom, then **Account #1**. It opens in a tab of its own, and the first account becomes **Deposit**. Sparrow's hardware wallet guides show this under *Adding an account* ([connected](https://sparrowwallet.com/docs/connected-wallet.html), [SD card](https://sparrowwallet.com/docs/airgapped-wallet-sdcard.html), [QR](https://sparrowwallet.com/docs/airgapped-wallet-qr.html)); with an airgapped device, export from it again and enter 1 as the account number. Do the steps below in the new tab.
+
+Write down that deadhop uses Account #1. When you restore the wallet later, Sparrow finds the extra account only once it has payments and the first account has some too (its **Discover** button, from the app's source); otherwise add it again with **Add Account…**.
+
 ## 2. Copy the account key
 
-Sparrow calculates the key for the derivation path, `m/84'/0'/0'`, and shows it on the **Settings** screen. The **…** button beside it switches between `xpub` and its alias `zpub`. Copy either: deadhop accepts both.
+Sparrow calculates the key for the derivation path, `m/84'/0'/0'` (`m/84'/0'/1'` for Account #1), and shows it on the **Settings** screen. The **…** button beside it switches between `xpub` and its alias `zpub`. Copy either: deadhop accepts both.
 
 Neither form is a secret, but anyone who has it can see every payment you receive. Treat it as private.
 

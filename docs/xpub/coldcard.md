@@ -9,11 +9,15 @@ These steps follow Coinkite's [COLDCARD documentation](https://coldcard.com/docs
 
 ## 1. The account
 
-COLDCARD names BIP-84 **Segwit (BIP-84)** in its menus, with account number 0 by default ([derivation paths](https://coldcard.com/docs/paths/)). There is nothing to create.
+COLDCARD names BIP-84 **Segwit (BIP-84)** in its menus. There is nothing to create: the account number is chosen when you export, and is 0 unless you pick another ([derivation paths](https://coldcard.com/docs/paths/), *Multiple Accounts*).
+
+### An account only for deadhop
+
+If you already receive on account 0, in any wallet paired with this COLDCARD, export account 1 for deadhop. The exports below ask before they start: press **1**, then enter the number ([descriptor export](https://coldcard.com/docs/descriptor_export/)). For **Export XPUB** the prompt reads "Press (1) to select account other than zero" (from the firmware's source). The companion wallet that watches the payments must use the same account. Write the number down: the device keeps no list of accounts.
 
 ## 2. Export the account key
 
-**Advanced/Tools → Export Wallet → Export XPUB → Segwit (BIP-84)**, by QR or NFC. The default format is `xpub`; press **2** for `zpub` ([advanced](https://coldcard.com/docs/advanced/)). deadhop accepts either.
+**Advanced/Tools → Export Wallet → Export XPUB → Segwit (BIP-84)**, by QR or NFC, with the account number from step 1. The default format is `xpub`; press **2** for `zpub` ([advanced](https://coldcard.com/docs/advanced/)). deadhop accepts either.
 
 Or **Advanced/Tools → Export Wallet → Generic JSON** writes `coldcard-export.json`. Use its `bip84.xpub` value. Its `bip84.first` is the first address, for step 4 ([format](https://github.com/Coldcard/firmware/blob/master/docs/generic-wallet-export.md)).
 

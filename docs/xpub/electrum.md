@@ -11,6 +11,15 @@ description: Get the zpub of an Electrum native segwit wallet for deadhop, check
 
 Electrum encodes the address type in the key's prefix: a native segwit wallet's key starts with `zpub` ([xpub version bytes](https://electrum.readthedocs.io/en/latest/xpub_version_bytes.html)). Electrum's own seed type "Segwit" makes P2WPKH wallets ([seed phrase](https://electrum.readthedocs.io/en/latest/seedphrase.html)).
 
+### An account only for deadhop
+
+An Electrum wallet holds one account, so deadhop's account is a wallet of its own:
+
+- **A new wallet with a new seed**, used only for deadhop. This is the simple way. A second wallet from your Electrum seed would not do: an Electrum seed has no account number to change, so it gives the same addresses again (from Electrum's source).
+- **A second account from a BIP39 phrase** you already have from another wallet: a new wallet, **I already have a seed**, then **Options** and seed type **BIP39 seed**. The next page, **Script type and Derivation path**, offers native segwit (p2wpkh) and a path you may change: make it `m/84'/0'/1'`. Electrum's documentation does not show this page; the steps are from its source.
+
+Write down which seed and path deadhop uses. To restore, make the wallet again the same way: **Detect Existing Accounts** stops at the first account without payments.
+
 ## 2. Copy the key
 
 **Wallet → Information** shows the **Master Public Key** ([cold storage](https://electrum.readthedocs.io/en/latest/coldstorage.html)). For a native segwit wallet it starts with `zpub`. That is the account key deadhop needs, despite the name. Copy it.
