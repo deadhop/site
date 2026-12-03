@@ -119,6 +119,23 @@ What it does and doesn't do:
 The dashboard shows the shield on its Overview, explains it under **Spam shield**, and lets you hold
 it up or down for a while.
 
+![A check in the payment widget: type the five characters](/shield/check-characters-light.webp)
+
+The puzzles are drawn by this server as small pictures; the kind is picked at random from the ones
+left on (characters, turn it upright, odd ones out, count):
+
+![Odd ones out, dark](/shield/check-odd-dark.webp)
+
+![Turn it upright](/shield/check-upright-light.webp)
+
+![Count the filled shapes](/shield/check-count-light.webp)
+
+![The Overview while the shield is up](/shield/07-overview-challenging-light.webp)
+
+![The dashboard's Spam shield page while the shield is up](/shield/09-shield-page-up-light.webp)
+
+![Settings › Abuse protection](/shield/10-settings-abuse-protection-light.webp)
+
 ## Address reuse
 
 **Off by default, and best left off.** With `DEADHOP_ADDRESS_POOL` (or **Settings › Address reuse**
@@ -135,6 +152,8 @@ of a new one for every invoice. Bitcoin payments are public forever, so:
    address went to a new customer, the money is counted for the new customer's invoice. You still
    get the money; your records get it wrong.
 4. **Turning it off later does not hide what was seen.**
+
+![Turning on address reuse: each consequence must be ticked first](/shield/12-reuse-dialog-ticked-light.webp)
 
 It can make sense for a donation page whose amounts are public anyway, or when a wallet restored
 in another app must look only a short gap ahead. An address with 100 or more payments is retired
