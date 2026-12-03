@@ -13,7 +13,7 @@ A modern bitcoin wallet is a tree of keys grown from its recovery phrase (BIP-32
 
 The account has a private half, which signs, and a public half, the **account public key**, written `xpub…` or `zpub…`. From the public half alone, anyone can work out every receive address of the account, in order: index 0, 1, 2, and so on. Nobody can sign with it.
 
-That is all deadhop holds. Each invoice gets the next index, so each invoice has its own address, never reused. The address tells deadhop which invoice a payment belongs to, and tells outsiders nothing about your other payments.
+That is all deadhop holds. Each invoice gets the next index, so each invoice has its own address, never reused (unless you turn on [address reuse](./configuration.md#address-reuse), which gives that up on purpose). The address tells deadhop which invoice a payment belongs to, and tells outsiders nothing about your other payments.
 
 ## What a stolen server gives away
 

@@ -27,10 +27,20 @@ All configuration is environment variables. Nothing has a network-reaching defau
 | `DEADHOP_MAX_EXPIRY_SECS` | `86400` | Longest lifetime an operator may request |
 | `DEADHOP_MIN_AMOUNT_SAT` | `1000` | Smallest invoice |
 | `DEADHOP_MAX_AMOUNT_SAT` | `100000000` | Largest invoice |
-| `DEADHOP_MAX_OPEN_INVOICES` | `500` | Open invoices before the public is refused |
-| `DEADHOP_MAX_INVOICES_PER_DAY` | `2000` | Invoices (address indices) per 24 h before the public is refused |
-| `DEADHOP_RATE_GLOBAL_PER_MIN` | `30` | Public invoice creations per minute, all callers |
-| `DEADHOP_RATE_PER_KEY_PER_MIN` | `6` | Public invoice creations per minute, per key |
+| `DEADHOP_MAX_OPEN_INVOICES` | `5000` | Watched invoices (open, or expired and still in the late-payment grace) before the public is refused: the [backstop](#spam-shield) for polling load |
+| `DEADHOP_MAX_INVOICES_PER_DAY` | `1000000` | Invoices (address indices) per 24 h before the public is refused. The default is the maximum, so in effect off: a daily cap lets one spammer stop invoicing for everyone |
+| `DEADHOP_RATE_GLOBAL_PER_MIN` | `30` | Public invoice creations per minute, all callers, before each one is [checked](#spam-shield) (refused with `DEADHOP_SHIELD=never`) |
+| `DEADHOP_RATE_PER_KEY_PER_MIN` | `6` | Public invoice creations per minute, per key, before each one is checked (refused with `DEADHOP_SHIELD=never`) |
+| `DEADHOP_SHIELD` | `auto` | When public invoice requests are [checked](#spam-shield): `auto` (while spam is seen, then a cooldown), `always`, or `never` (only the limits, which then refuse) |
+| `DEADHOP_SHIELD_SENSITIVITY` | `normal` | How far above the usual request rate counts as spam: `low` (10×), `normal` (5×), `high` (3×) |
+| `DEADHOP_SHIELD_COOLDOWN_SECS` | `1800` | Quiet seconds before the shield lowers itself (60 to 86400) |
+| `DEADHOP_SHIELD_PASS_SECS` | `600` | How long a passed check lets the same key create invoices unchecked (0 to 3600; 0: every invoice is checked) |
+| `DEADHOP_SHIELD_PASS_INVOICES` | `3` | …and how many invoices at most (1 to 100) |
+| `DEADHOP_SHIELD_PUZZLES` | `characters,upright,odd,count` | The puzzles people may get, comma-separated, or `none` |
+| `DEADHOP_SHIELD_RANDOM` | `true` | Pick a puzzle kind at random for each check (else the first listed) |
+| `DEADHOP_SHIELD_WORK_BITS` | `24` | Work asked for instead of a puzzle (16 to 28, or 0 to turn that route off). It rises while spam continues, never above 28 |
+| `DEADHOP_ADDRESS_POOL` | `0` | [Reuse](#address-reuse) a pool of this many addresses (5 to 1000; 0: every invoice gets a new address). **Makes your payments public**; needs `DEADHOP_ADDRESS_POOL_ACK` |
+| `DEADHOP_ADDRESS_POOL_ACK` | none | Must be `addresses-are-public` when `DEADHOP_ADDRESS_POOL` is set, or the service refuses to start |
 | `DEADHOP_RATE_REQUESTS_PER_MIN` | `1200` | Public tool calls per minute, all callers |
 | `DEADHOP_RATE_REQUESTS_PER_KEY_PER_MIN` | `120` | Public tool calls per minute, per key |
 | `DEADHOP_POLL_SECS` | `10` | Chain polling interval |
@@ -75,11 +85,66 @@ The recommended setup:
 
 See [What relays can see](./security.md#what-relays-can-see) for what remains in every setup.
 
+## Spam shield
+
+Nostr keys cost nothing and requests arrive through relays, so the service cannot tell one sender
+from another. Instead of fixed limits that a single spammer can use up for everyone, it watches the
+whole service against its own usual traffic:
+
+- **the request rate:** verified invoice requests in the last 15 minutes, against an average it
+  learns in calm hours (never below 20 an hour);
+- **the unpaid share:** invoices 15 to 75 minutes old that received nothing;
+- **the watch load:** watched invoices against `DEADHOP_MAX_OPEN_INVOICES`.
+
+When they say spam, the shield goes up. A public request without a pass then gets a **check**
+instead of an invoice: the error `capacity`, with the challenge in `data.challenge`. A person
+solves a small puzzle, drawn by this server with no third party. An app or agent does a little
+proof of work instead, and so can a person who can't see the puzzle. Passing gives that key a pass:
+`DEADHOP_SHIELD_PASS_SECS`, or `DEADHOP_SHIELD_PASS_INVOICES` invoices, whichever ends first.
+While the spam goes on, the work asked for rises a bit at a time, up to 28 bits. The shield lowers
+itself after `DEADHOP_SHIELD_COOLDOWN_SECS` of quiet. Operators are never checked.
+
+What it does and doesn't do:
+
+- **It is a price, not a wall.** Every fake invoice now costs work, and more the longer the spam
+  lasts. A determined attacker with GPUs, or with a captcha-solving service, can still pay it. Honest
+  customers are slowed down for a few seconds instead of turned away.
+- **The limits stay as a backstop.** `DEADHOP_MAX_OPEN_INVOICES` still refuses everyone once that
+  many invoices are watched, to keep polling cheap.
+- **Older apps fail only during an attack.** An app or widget that doesn't know about checks
+  shows "The service is busy" while the shield is up, and works as before otherwise. The deadhop
+  clients and widgets from this release handle checks: the widgets show the puzzle, and the Python,
+  Go and Rust clients do the work on their own.
+
+The dashboard shows the shield on its Overview, explains it under **Spam shield**, and lets you hold
+it up or down for a while.
+
+## Address reuse
+
+**Off by default, and best left off.** With `DEADHOP_ADDRESS_POOL` (or **Settings › Address reuse**
+in the dashboard), the service hands out the same small pool of addresses again and again instead
+of a new one for every invoice. Bitcoin payments are public forever, so:
+
+1. **Customers can add up your sales.** Anyone who paid you once can type the address into a
+   public website and see every other payment to it: how much, and when.
+2. **Your customers get linked to each other.** Everyone who paid the same address is tied
+   together on the public record, for good.
+3. **A very late payment can count for the wrong order.** Each address holds one open invoice at a
+   time and goes back to the pool `DEADHOP_LATE_GRACE_SECS` after its invoice ends. Each invoice
+   counts only payments made after it took the address. If someone pays an old invoice after its
+   address went to a new customer, the money is counted for the new customer's invoice. You still
+   get the money; your records get it wrong.
+4. **Turning it off later does not hide what was seen.**
+
+It can make sense for a donation page whose amounts are public anyway, or when a wallet restored
+in another app must look only a short gap ahead. An address with 100 or more payments is retired
+and replaced. When every pool address is busy, new invoices get new addresses as usual.
+
 ## Changing settings from the dashboard
 
 Operators can change the relays, proxy, proof of work, rate limits, amount and lifetime
-limits, confirmations, caps, polling, the late-payment grace and the PayJoin/CoinJoin
-policy at runtime, and add or remove operator keys. Changes are stored in the database as
+limits, confirmations, caps, polling, the late-payment grace, the spam shield, address reuse and
+the PayJoin/CoinJoin policy at runtime, and add or remove operator keys. Changes are stored in the database as
 overrides on top of the environment and survive restarts. *Reset to environment* drops
 them all.
 
