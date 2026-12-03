@@ -100,3 +100,6 @@ catches wrong props, such as a string `amount`.
 is optional; see [Styling and page security](./integrate.md#styling-and-page-security).
 For faster proof of work on phones, see
 [Faster proof of work](./integrate.md#faster-proof-of-work-notemine).
+
+During spam the components show a quick check before the invoice; its texts are the
+`check*` entries of `labels` (see [Spam shield](./configuration.md#spam-shield)).

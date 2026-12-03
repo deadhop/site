@@ -78,6 +78,12 @@ code always pays exactly the address and amount shown.
 `detected`, `confirmed`, `expired` or `error`. An expired invoice is still polled, because a
 late payment can still arrive.
 
+During spam the checkout may pass through the phases `challenge` (a picture puzzle to
+answer with `checkout.answer()`) and `working` (the device computing instead) before
+`pending`; see *Spam checks* in the
+[client's README](https://github.com/deadhop/js/tree/main/packages/client#spam-checks) and
+[Spam shield](./configuration.md#spam-shield).
+
 ## Rendering helpers
 
 | Helper | Gives |
