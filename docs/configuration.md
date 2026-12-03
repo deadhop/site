@@ -92,7 +92,8 @@ from another. Instead of fixed limits that a single spammer can use up for every
 whole service against its own usual traffic:
 
 - **the request rate:** verified invoice requests in the last 15 minutes, against an average it
-  learns in calm hours (never below 20 an hour);
+  learns in calm hours (never below 20 an hour). On its first start, an upgrade included, it begins
+  from the last week's invoices, and an hour you hold it lowered teaches it too;
 - **the unpaid share:** invoices 15 to 75 minutes old that received nothing;
 - **the watch load:** watched invoices against `DEADHOP_MAX_OPEN_INVOICES`.
 
@@ -148,7 +149,9 @@ of a new one for every invoice. Bitcoin payments are public forever, so:
    together on the public record, for good.
 3. **A very late payment can count for the wrong order.** Each address holds one open invoice at a
    time and goes back to the pool `DEADHOP_LATE_GRACE_SECS` after its invoice ends. Each invoice
-   counts only payments made after it took the address. If someone pays an old invoice after its
+   counts only payments made after it took the address (the history of a free address is
+   re-read every poll, so only a payment in the last few seconds before it is handed out can slip
+   through). If someone pays an old invoice after its
    address went to a new customer, the money is counted for the new customer's invoice. You still
    get the money; your records get it wrong.
 4. **Turning it off later does not hide what was seen.**
