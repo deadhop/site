@@ -27,8 +27,8 @@ A second account on the recovery phrase you already have is enough: `m/84'/0'/1'
 
 What deadhop does by itself, and where that stops:
 
-- An invoice ignores payments confirmed more than six blocks before it was made. An account that was already in use does not pay deadhop's first invoices with its old payments.
-- Soon after it starts, and every hour after that, it looks at the next 20 addresses it will hand out. If one of them already has a payment, another wallet is using the account: the log says so, and so does the [privacy audit](./hide.md) on the dashboard, which takes 15 points off the score.
+- An invoice ignores payments confirmed six or more blocks below the chain tip deadhop last saw when the invoice was made (invoices made before its first chain poll after a start count every payment). An account that was already in use does not pay deadhop's first invoices with its old payments.
+- Soon after it starts, and every hour after that, it looks at the next 20 addresses it will hand out. If one of them already has a payment, another wallet is using the account, or an earlier deadhop database used this key (restore that database from its backup instead of starting over). The log says so, and so does the [privacy audit](./hide.md) on the dashboard, which takes 15 points off the score.
 - Neither stops a payment from another wallet that arrives after an invoice was made. Only an account of its own does.
 
 ![The privacy audit on the dashboard: another wallet uses this account](/account/audit-shared-light.webp)

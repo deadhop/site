@@ -249,8 +249,8 @@ These are not bugs to fix later so much as properties of the design. Decide on e
 4. **Another wallet on the same account.** deadhop and a wallet that watches the same account
    both hand out its addresses, and neither knows which the other gave out. A payment to that
    wallet can land on an address an open invoice waits on and count as the customer's, and the
-   account key shows the server that wallet's whole history. deadhop ignores payments confirmed
-   more than six blocks before an invoice was made, and the privacy audit flags payments on
+   account key shows the server that wallet's whole history. deadhop ignores payments confirmed six or
+   more blocks below the tip it last saw when an invoice was made, and the privacy audit flags payments on
    addresses it has not handed out yet; neither catches a payment made after the invoice.
    Give deadhop an [account of its own](./watch-only.md#an-account-of-its-own).
 

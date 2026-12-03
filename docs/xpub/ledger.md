@@ -13,7 +13,7 @@ Native SegWit is the default for new Bitcoin accounts. To pick it explicitly: **
 
 ### An account only for deadhop
 
-If this Ledger is new and only for deadhop, its first Native SegWit account is the one. If you already receive on it, add another the same way: **Accounts → + Add account → Bitcoin**, with the Bitcoin app open on the device ([add your accounts](https://support.ledger.com/article/4404389482641-zd)). Ledger Wallet adds a new account only after the previous one has received a payment ("Can't add a new account before you've received assets on your … account", from the app's source).
+If this Ledger is new and only for deadhop, its first Native SegWit account is the one. If you already receive on it, add another the same way: **Accounts → + Add account → Bitcoin**, with the Bitcoin app open on the device ([add your accounts](https://support.ledger.com/article/4404389482641-zd)). Ledger Wallet adds a new account only after the previous one has received a payment (from the app's source and Ledger's article).
 
 Write down which account deadhop uses. On a new install, **Add account** lists the accounts that have payments under **Add existing account**.
 

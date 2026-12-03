@@ -13,7 +13,7 @@ COLDCARD names BIP-84 **Segwit (BIP-84)** in its menus. There is nothing to crea
 
 ### An account only for deadhop
 
-If you already receive on account 0, in any wallet paired with this COLDCARD, export account 1 for deadhop. The exports below ask before they start: press **1**, then enter the number ([descriptor export](https://coldcard.com/docs/descriptor_export/)). For **Export XPUB** the prompt reads "Press (1) to select account other than zero" (from the firmware's source). The companion wallet that watches the payments must use the same account. Write the number down: the device keeps no list of accounts.
+If you already receive on account 0, in any wallet paired with this COLDCARD, export account 1 for deadhop. The exports below ask before they start: press **1**, then enter the number ([descriptor export](https://coldcard.com/docs/descriptor_export/)). **Export XPUB** asks the same way (from the firmware's source). The companion wallet that watches the payments must use the same account. Write the number down: the device keeps no list of accounts.
 
 ## 2. Export the account key
 
