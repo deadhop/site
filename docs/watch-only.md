@@ -52,6 +52,8 @@ deadhop hands out an address for every invoice, paid or not. If 30 customers ope
 
 So raise your wallet's gap limit. The dashboard's Overview shows the number it needs under **addresses created**, as *wallet gap limit*: the longest run of unpaid addresses before a paid one, or after the last paid one, counting only payments that have confirmed. Set the limit a little higher, so the next invoices fit too (100 more is plenty for most shops). The wallet guides show where. A service too old to show that line: use the number of addresses created, plus 20.
 
+![The dashboard's totals: 31 addresses created, never reused, wallet gap limit at least 31](/gap/overview-gap-light.webp)
+
 Write that number down with your recovery phrase, and update it now and then. A wallet restored from the phrase starts with a gap limit of 20 again, and shows a balance that is too low until you raise it.
 
 A busy shop, or one that was flooded with invoices nobody paid, can need a gap of thousands. Some wallets cap it (the Blockstream app at 1000), and a large gap makes any wallet slower to load. Two ways out:
