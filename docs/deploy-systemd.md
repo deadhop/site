@@ -77,7 +77,7 @@ PrivateTmp=true
 WantedBy=multi-user.target
 ```
 
-If the request loop stops and cannot be brought back, the process exits instead of staying up deaf, and `Restart=always` brings it back. `MemoryMax` matters: the service keeps about 7 KiB for every request it receives and never frees it, most likely a task leak in a dependency (`rmcp`) that is not fixed yet. Under a flood that adds up in minutes; the limit and `Restart=always` give you a fresh process instead of a stuck host.
+If the request loop stops and cannot be brought back, the process exits instead of staying up deaf, and `Restart=always` brings it back. `MemoryMax` still matters: it caps what any flood or future leak can take from the host, and with `Restart=always` a process that reaches it is replaced instead of leaving the host stuck.
 
 ```sh
 sudo systemctl daemon-reload
