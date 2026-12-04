@@ -396,7 +396,7 @@ kept). Copy them off the host yourself.
   - **Not applicable:** RUSTSEC-2026-0462, unbounded buffering in `rmcp`'s Streamable HTTP
     client. That feature is not compiled in (verified: no HTTP client crate is in the
     dependency tree), and since 0.2.3 (`contextvm-sdk` 0.3.0, rmcp 3.12.1 from crates.io,
-    which `cargo audit` checks again) the advisory is no longer reported.
+    which `cargo audit` checks) the advisory is no longer reported.
   - **Warnings, no fix available to this project:** `lru` 0.12.5 is flagged unsound
     (RUSTSEC-2026-0002, RUSTSEC-2026-0253) and is used by `contextvm-sdk` for its session
     and de-duplication caches; `nostr-relay-pool`, `chrono` and `instant` are flagged
