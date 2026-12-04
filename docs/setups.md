@@ -49,7 +49,7 @@ DEADHOP_XPUB=zpub6…                       # a Native SegWit account on your ha
 1. [Receive to your own wallet](./xpub/index.md): add an account for deadhop and copy its key, as your wallet's guide shows.
 2. [Run it with Docker Compose](./deploy-compose.md). The `wallet` container sees `DEADHOP_XPUB` and generates nothing.
 3. Compare the logged first address with your wallet's first address.
-4. Raise the gap limit in your wallet, and again as **addresses created** grows.
+4. Raise the gap limit in your wallet, and again as the dashboard's **wallet gap limit** grows.
 
 ## 3. Hands-off cold storage
 

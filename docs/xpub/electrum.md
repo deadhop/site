@@ -46,7 +46,7 @@ Electrum's documentation says the gap limit is 20 and may need raising, but not 
 wallet.change_gap_limit(200)
 ```
 
-with at least the number of addresses deadhop shows as created, plus 20. The command-line equivalent is `electrum changegaplimit 200 --iknowwhatimdoing` ([wallet.py](https://github.com/spesmilo/electrum/blob/master/electrum/wallet.py), [commands.py](https://github.com/spesmilo/electrum/blob/master/electrum/commands.py)).
+with at least the wallet gap limit deadhop's dashboard shows on its Overview, with room to spare. The command-line equivalent is `electrum changegaplimit 200 --iknowwhatimdoing` ([wallet.py](https://github.com/spesmilo/electrum/blob/master/electrum/wallet.py), [commands.py](https://github.com/spesmilo/electrum/blob/master/electrum/commands.py)).
 
 To stay within steps a wallet's own documentation covers, also watch the same `zpub` in [Sparrow](./sparrow.md): its documentation shows a watch-only wallet and the gap limit setting.
 

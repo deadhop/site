@@ -50,7 +50,7 @@ When a wallet restores or refreshes, it checks addresses in order and stops afte
 
 deadhop hands out an address for every invoice, paid or not. If 30 customers open an invoice and walk away, and the 31st pays, that payment sits past a gap of 30 unused addresses. A wallet with a gap limit of 20 does not look that far, and shows a balance that is too low. Nothing is lost: raise the limit and it appears.
 
-So raise your wallet's gap limit to at least the number of addresses the dashboard shows as **addresses created**, plus 20. The wallet guides show where.
+So raise your wallet's gap limit. The dashboard's Overview shows the number it needs under **addresses created**, as *wallet gap limit*: the longest run of unpaid addresses before a paid one, or after the last paid one, counting only payments that have confirmed. Set the limit a little higher, so the next invoices fit too (100 more is plenty for most shops). The wallet guides show where. A service too old to show that line: use the number of addresses created, plus 20.
 
 Write that number down with your recovery phrase, and update it now and then. A wallet restored from the phrase starts with a gap limit of 20 again, and shows a balance that is too low until you raise it.
 
