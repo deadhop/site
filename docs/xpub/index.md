@@ -41,7 +41,7 @@ An `xpub` carries no address type. A key from a Nested SegWit or Taproot account
    ```
 
    Your wallet's **first** receive address must be exactly that one. Each guide says where to find it. If they differ, stop the service and check which account you copied.
-4. **Raise the wallet's gap limit.** Wallets stop looking after 20 unused addresses in a row. deadhop uses a new address for every invoice, and many invoices are never paid, so a payment can land past that gap. Set the gap limit to at least the number of **addresses created** on the dashboard's Overview, plus 20, and raise it as that number grows. If it grows past what your wallet handles, see [the gap limit](../watch-only.md#the-gap-limit).
+4. **Raise the wallet's gap limit.** Wallets stop looking after 20 unused addresses in a row. deadhop uses a new address for every invoice, and many invoices are never paid, so a payment can land past that gap. The dashboard's Overview says how far your wallet must look, under **addresses created**: *wallet gap limit: at least N*. Set the gap limit to that number with room for the invoices you expect before you look again (100 more is plenty for most shops), and raise it when the line grows. If it grows past what your wallet handles, see [the gap limit](../watch-only.md#the-gap-limit).
 
 ## Your wallet
 

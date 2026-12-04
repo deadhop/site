@@ -43,7 +43,7 @@ Open the **Addresses** tab. The first receive address in the list must be the on
 
 ## 5. Raise the gap limit
 
-In the **Settings** tab, choose **Advanced**, raise the gap limit, choose **Close**, then **Apply**. The default is 20. Set at least the number of addresses the deadhop dashboard shows as created, plus 20. A higher limit only makes loading the wallet slower.
+In the **Settings** tab, choose **Advanced**, raise the gap limit, choose **Close**, then **Apply**. The default is 20. Set at least the wallet gap limit the deadhop dashboard shows on its Overview, with room to spare. A higher limit only makes loading the wallet slower.
 
 ## Spending what the service generated
 
