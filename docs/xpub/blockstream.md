@@ -11,6 +11,12 @@ The [Blockstream app](https://blockstream.com/app/) (formerly Blockstream Green)
 
 New singlesig wallets get a Native SegWit Bitcoin account by default (changelog 4.0.11). Use that account: not a Liquid account, and not Legacy SegWit (now under **Advanced options**).
 
+### An account only for deadhop
+
+If this wallet is new and only for deadhop, the account it starts with is the one. If you already receive on it, create another singlesig account: **Settings → Account Settings → Create Account** ([create an account](https://help.blockstream.com/blockstream-app/manage-2fa-accounts/set-up-a-2fa-protected-or-2-of-3-account)), and choose **Standard**: the app's cheaper singlesig choice, with Native SegWit addresses. The help centre shows that screen for 2FA accounts only; the **Standard** choice is from the app's source. The second Standard account is `m/84'/0'/1'`.
+
+The app creates a new account only after the last one of that type has received a payment, and a restore finds accounts in order, stopping at the first one without payments (both from the app's source). Write down which account deadhop uses.
+
 ## 2. Copy the key
 
 Open **Settings**, then **Watch-only** under **Wallet**, and copy the **extended public key** of the Bitcoin Native SegWit account ([set up a watch-only wallet](https://help.blockstream.com/blockstream-app-2/advanced/set-up-watch-only-wallet)). If the app offers only an **output descriptor**, copy the key from inside it, the part that starts with `zpub` or `xpub`, without the brackets and the `/0/*` after it.

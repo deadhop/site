@@ -11,6 +11,12 @@ These steps follow [Ledger's support articles](https://support.ledger.com) for *
 
 Native SegWit is the default for new Bitcoin accounts. To pick it explicitly: **Accounts → +Add account**, turn on **Show all address types**, choose **Native SegWit** ([address types](https://support.ledger.com/article/115005195945-zd)). Its addresses start with `bc1q`.
 
+### An account only for deadhop
+
+If this Ledger is new and only for deadhop, its first Native SegWit account is the one. If you already receive on it, add another the same way: **Accounts → + Add account → Bitcoin**, with the Bitcoin app open on the device ([add your accounts](https://support.ledger.com/article/4404389482641-zd)). Ledger Wallet adds a new account only after the previous one has received a payment (from the app's source and Ledger's article).
+
+Write down which account deadhop uses. On a new install, **Add account** lists the accounts that have payments under **Add existing account**.
+
 ## 2. Copy the key
 
 Open the account, choose the **wrench icon → Edit account**, and expand **Advanced**. The key there starts with `xpub` ([xpub](https://support.ledger.com/article/360011069619-zd)).

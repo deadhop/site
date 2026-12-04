@@ -23,7 +23,7 @@ You need:
 
 - StartOS 0.4, with **Fulcrum** or **Electrs** installed and synced, or an Electrum server
   elsewhere that you run.
-- Your wallet's **account public key** (xpub or zpub): [Receive to your own wallet](./xpub/index.md).
+- The **account public key** (xpub or zpub) of an account only deadhop uses: [Receive to your own wallet](./xpub/index.md).
 - A browser that can make a passkey, or a Nostr extension: it is how you sign in.
 
 ## 1. Sideload it

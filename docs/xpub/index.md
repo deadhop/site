@@ -1,6 +1,6 @@
 ---
 title: Receive to your own wallet
-description: Give deadhop your wallet's account public key so payments go straight to a wallet you already have. Which key, how to check it, and the gap limit.
+description: Give deadhop the public key of an account used only by deadhop, so payments go straight to a wallet you already have. Which key, how to check it, and the gap limit.
 ---
 
 # Receive to your own wallet
@@ -9,13 +9,21 @@ deadhop needs one thing from your wallet: its **account public key** (an `xpub` 
 
 The same key, from a different wallet, is what the [sweeping wallet](../wallet/sweep.md) needs as its destination.
 
+## An account only for deadhop
+
+Use an account that no other wallet hands out addresses from. Your wallet does not know which addresses deadhop gave to invoices, so a payment to you can land on an address an open invoice is waiting on, and count as the customer's. And the key shows the server every payment to the account, not only the shop's. [Why, in full](../watch-only.md#an-account-of-its-own).
+
+The easy way is a second account on the recovery phrase you already have (account 1, path `m/84'/0'/1'`); each guide below shows how. A wallet set up only for deadhop is the other way: its first account is then the shop's alone. Trezor Suite, Ledger Wallet and the Blockstream app add a second account only after the first has received a payment, and Electrum makes one only from a BIP39 phrase.
+
+Either way, note which account deadhop uses next to your recovery phrase. A restored wallet finds an account by itself only once it has payments, and often only if the accounts before it have some too.
+
 ## The key deadhop accepts
 
 | | deadhop needs |
 | --- | --- |
 | **Wallet type** | Single signature. Not multisig. |
 | **Address type** | Native SegWit, BIP-84: addresses that start with `bc1q`. Not Taproot (`bc1p`), not Nested SegWit (`3…`), not Legacy (`1…`). |
-| **Which key** | The **account** key, for the path `m/84'/0'/0'` (`m/84'/1'/0'` on test networks). Not the master key. |
+| **Which key** | The **account** key of an account used only by deadhop: path `m/84'/0'/n'` for account `n` (`m/84'/1'/n'` on test networks). Not the master key. |
 | **Format** | `xpub…` or `zpub…` (`tpub…` or `vpub…` on test networks). A `ypub` is refused. An output descriptor is not accepted: paste only the key inside it. |
 
 ::: warning A wrong key can look right
@@ -24,7 +32,7 @@ An `xpub` carries no address type. A key from a Nested SegWit or Taproot account
 
 ## Steps
 
-1. **Copy the key from your wallet.** Pick your wallet below. Each guide follows that wallet's own documentation and links to it.
+1. **Add an account for deadhop, and copy its key.** Pick your wallet below. Each guide follows that wallet's own documentation and links to it.
 2. **Give it to deadhop before the first invoice.** Set `DEADHOP_XPUB` (in `.env` with [Compose](../deploy-compose.md), or the service's environment). A database that has already handed out addresses refuses a different key, so this cannot be changed later by mistake.
 3. **Compare the first address.** On start, the service logs the address at index 0:
 
@@ -33,7 +41,7 @@ An `xpub` carries no address type. A key from a Nested SegWit or Taproot account
    ```
 
    Your wallet's **first** receive address must be exactly that one. Each guide says where to find it. If they differ, stop the service and check which account you copied.
-4. **Raise the wallet's gap limit.** Wallets stop looking after 20 unused addresses in a row. deadhop uses a new address for every invoice, and many invoices are never paid, so a payment can land past that gap. Set the gap limit to at least the number of **addresses created** on the dashboard's Overview, plus 20, and raise it as that number grows.
+4. **Raise the wallet's gap limit.** Wallets stop looking after 20 unused addresses in a row. deadhop uses a new address for every invoice, and many invoices are never paid, so a payment can land past that gap. Set the gap limit to at least the number of **addresses created** on the dashboard's Overview, plus 20, and raise it as that number grows. If it grows past what your wallet handles, see [the gap limit](../watch-only.md#the-gap-limit).
 
 ## Your wallet
 
@@ -61,7 +69,7 @@ An `xpub` carries no address type. A key from a Nested SegWit or Taproot account
 - **Nunchuk** documents no way to show a single-sig account key, only a wallet configuration file for multisig.
 - **Specter Desktop** documents neither where a single-sig wallet shows its key nor how to list its addresses by index.
 
-If your wallet is not listed: anything that shows the account key of a single-sig Native SegWit account and lets you raise the gap limit will do. Most hardware wallets work with Sparrow.
+If your wallet is not listed: anything that can add a single-sig Native SegWit account, shows its account key and lets you raise the gap limit will do. Most hardware wallets work with Sparrow.
 
 ## Spending
 

@@ -1,6 +1,6 @@
 ---
 title: Watch-only wallets
-description: Why deadhop holds only an account public key, how it turns that key into a fresh address per invoice, and why your wallet needs a higher gap limit.
+description: Why deadhop holds only an account public key, why that account should be deadhop's alone, and why your wallet needs a higher gap limit.
 ---
 
 # Watch-only wallets
@@ -14,6 +14,24 @@ A modern bitcoin wallet is a tree of keys grown from its recovery phrase (BIP-32
 The account has a private half, which signs, and a public half, the **account public key**, written `xpub…` or `zpub…`. From the public half alone, anyone can work out every receive address of the account, in order: index 0, 1, 2, and so on. Nobody can sign with it.
 
 That is all deadhop holds. Each invoice gets the next index, so each invoice has its own address, never reused (unless you turn on [address reuse](./configuration.md#address-reuse), which gives that up on purpose). The address tells deadhop which invoice a payment belongs to, and tells outsiders nothing about your other payments.
+
+## An account of its own
+
+Give deadhop an account that nothing else uses: not the account your everyday wallet receives on, and not one a phone wallet also hands out addresses from. Three reasons:
+
+1. **Your own payments could pay invoices.** Your wallet hands out the first address it believes is unused. It cannot know that deadhop already gave that address to an invoice nobody has paid yet. If someone pays you there while that invoice is open, deadhop counts the money toward the invoice: the order shows as paid with money that was not the customer's.
+2. **The server sees all of it.** The account public key shows every address of the account and every payment to it, from before deadhop and after. With an account of its own, a stolen server, or a curious Electrum server, learns about the shop's payments and nothing else.
+3. **Spending links your coins.** A transaction that spends customer payments together with your own coins tells anyone who looks at the chain, customers included, that both belong to one owner. Separate accounts keep the shop's coins apart, and its books simple.
+
+A second account on the recovery phrase you already have is enough: `m/84'/0'/1'` instead of `m/84'/0'/0'`. A new wallet with its own recovery phrase works too. Each [wallet guide](./xpub/index.md) shows how. Write down which account deadhop uses, next to your recovery phrase: a restored wallet finds an account by itself only once it has payments, and often only if the accounts before it have some too. The [generated wallet](./deploy-compose.md#_4-write-down-the-recovery-phrase) is an account of its own from the start.
+
+What deadhop does by itself, and where that stops:
+
+- An invoice ignores payments confirmed six or more blocks below the chain tip deadhop last saw when the invoice was made (invoices made before its first chain poll after a start count every payment). An account that was already in use does not pay deadhop's first invoices with its old payments.
+- Soon after it starts, and every hour after that, it looks at the next 20 addresses it will hand out. If one of them already has a payment, another wallet is using the account, or an earlier deadhop database used this key (restore that database from its backup instead of starting over). The log says so, and so does the [privacy audit](./hide.md) on the dashboard, which takes 15 points off the score.
+- Neither stops a payment from another wallet that arrives after an invoice was made. Only an account of its own does.
+
+![The privacy audit on the dashboard: another wallet uses this account](/account/audit-shared-light.webp)
 
 ## What a stolen server gives away
 
@@ -33,6 +51,13 @@ When a wallet restores or refreshes, it checks addresses in order and stops afte
 deadhop hands out an address for every invoice, paid or not. If 30 customers open an invoice and walk away, and the 31st pays, that payment sits past a gap of 30 unused addresses. A wallet with a gap limit of 20 does not look that far, and shows a balance that is too low. Nothing is lost: raise the limit and it appears.
 
 So raise your wallet's gap limit to at least the number of addresses the dashboard shows as **addresses created**, plus 20. The wallet guides show where.
+
+Write that number down with your recovery phrase, and update it now and then. A wallet restored from the phrase starts with a gap limit of 20 again, and shows a balance that is too low until you raise it.
+
+A busy shop, or one that was flooded with invoices nobody paid, can need a gap of thousands. Some wallets cap it (the Blockstream app at 1000), and a large gap makes any wallet slower to load. Two ways out:
+
+- The [sweeping wallet](./wallet/index.md) reads which addresses deadhop handed out, so it never misses a payment, and moves the balance to your own wallet, which then sees one payment at a time and no gap at all.
+- [Address reuse](./configuration.md#address-reuse) keeps the gap at the pool's size, at a real cost to privacy.
 
 ## Why one address type
 

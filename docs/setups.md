@@ -43,10 +43,10 @@ Payments go to your hardware wallet. The server holds nothing that can spend, an
 ```sh
 DEADHOP_ELECTRUM=192.168.1.20:50001
 DEADHOP_ADMINS=npub1you…
-DEADHOP_XPUB=zpub6…                       # your hardware wallet's Native SegWit account
+DEADHOP_XPUB=zpub6…                       # a Native SegWit account on your hardware wallet, used only by deadhop
 ```
 
-1. [Receive to your own wallet](./xpub/index.md): copy the key from your wallet's guide.
+1. [Receive to your own wallet](./xpub/index.md): add an account for deadhop and copy its key, as your wallet's guide shows.
 2. [Run it with Docker Compose](./deploy-compose.md). The `wallet` container sees `DEADHOP_XPUB` and generates nothing.
 3. Compare the logged first address with your wallet's first address.
 4. Raise the gap limit in your wallet, and again as **addresses created** grows.
