@@ -41,6 +41,10 @@ All configuration is environment variables. Nothing has a network-reaching defau
 | `DEADHOP_SHIELD_WORK_BITS` | `24` | Work asked for instead of a puzzle (16 to 28, or 0 to turn that route off). It rises while spam continues, never above 28 |
 | `DEADHOP_ADDRESS_POOL` | `0` | [Reuse](#address-reuse) a pool of this many addresses (5 to 1000; 0: every invoice gets a new address). **Makes your payments public**; needs `DEADHOP_ADDRESS_POOL_ACK` |
 | `DEADHOP_ADDRESS_POOL_ACK` | none | Must be `addresses-are-public` when `DEADHOP_ADDRESS_POOL` is set, or the service refuses to start |
+| `DEADHOP_RECYCLE_SPAM` | `true` | [Recycle](#address-recycling) the addresses of invoices made while the spam shield was up and never paid |
+| `DEADHOP_RECYCLE_UNPAID` | `false` | [Recycle](#address-recycling) the address of any invoice nobody paid, after the quarantine; needs `DEADHOP_RECYCLE_UNPAID_ACK` |
+| `DEADHOP_RECYCLE_UNPAID_ACK` | none | Must be `late-payments-may-count-for-later-orders` when `DEADHOP_RECYCLE_UNPAID` is on, or the service refuses to start |
+| `DEADHOP_RECYCLE_QUARANTINE_SECS` | `604800` | For `DEADHOP_RECYCLE_UNPAID`: how long after the late-payment grace an unpaid address waits before it can go out again (86400 to 7776000) |
 | `DEADHOP_RATE_REQUESTS_PER_MIN` | `1200` | Public tool calls per minute, all callers |
 | `DEADHOP_RATE_REQUESTS_PER_KEY_PER_MIN` | `120` | Public tool calls per minute, per key |
 | `DEADHOP_POLL_SECS` | `10` | Chain polling interval |
@@ -162,10 +166,26 @@ It can make sense for a donation page whose amounts are public anyway, or when a
 in another app must look only a short gap ahead. An address with 100 or more payments is retired
 and replaced. When every pool address is busy, new invoices get new addresses as usual.
 
+## Address recycling
+
+An invoice nobody pays leaves an address nobody ever paid. Handing that address to a later invoice links nothing on the public record, and it keeps the indices in use low, so the gap your wallet has to look across stays small ([the gap limit](./watch-only.md#the-gap-limit)).
+
+- **Spam addresses, on by default** (`DEADHOP_RECYCLE_SPAM`). Invoices made through the public path while the [spam shield](#spam-shield) was up, and never paid, give their address back once the late-payment grace is over (`DEADHOP_LATE_GRACE_SECS`, a day by default). A flood of unpaid invoices then costs a bounded number of addresses instead of thousands a day.
+- **Every unpaid address, off by default** (`DEADHOP_RECYCLE_UNPAID`). Any invoice nobody paid gives its address back after the grace and a further quarantine (`DEADHOP_RECYCLE_QUARANTINE_SECS`, a week): 8 days after it expired, with the defaults. Turning it on needs the acknowledgement, in the environment or in **Settings › Abuse protection**.
+
+Before an address goes out again, the service checks that it still has no history at all. One that ever received anything, however late, is never recycled. The oldest addresses go first. Operators' invoices are only recycled under the second rule.
+
+What it costs:
+
+1. **A very late payment can count for a later order.** If the first customer pays after the address went to someone else, the money counts toward the new invoice. You still get it. The new invoice's page in the dashboard names the drop that had the address first, and points out a payment that matches that drop's amount.
+2. **The first customer has seen the address.** If they look it up later on a public website, they can see that someone paid it, how much and when. Not who.
+
+This differs from [address reuse](#address-reuse): reuse hands out addresses that were paid, so payments get linked on the public record. Recycling only ever hands out addresses nobody paid.
+
 ## Changing settings from the dashboard
 
 Operators can change the relays, proxy, proof of work, rate limits, amount and lifetime
-limits, confirmations, caps, polling, the late-payment grace, the spam shield, address reuse and
+limits, confirmations, caps, polling, the late-payment grace, the spam shield, address reuse, address recycling and
 the PayJoin/CoinJoin policy at runtime, and add or remove operator keys. Changes are stored in the database as
 overrides on top of the environment and survive restarts. *Reset to environment* drops
 them all.

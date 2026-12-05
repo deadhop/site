@@ -56,9 +56,10 @@ So raise your wallet's gap limit. The dashboard's Overview shows the number it n
 
 Write that number down with your recovery phrase, and update it now and then. A wallet restored from the phrase starts with a gap limit of 20 again, and shows a balance that is too low until you raise it.
 
-A busy shop, or one that was flooded with invoices nobody paid, can need a gap of thousands. Some wallets cap it (the Blockstream app at 1000), and a large gap makes any wallet slower to load. Two ways out:
+A busy shop, or one that was flooded with invoices nobody paid, can need a gap of thousands without recycling. Some wallets cap it (the Blockstream app at 1000), and a large gap makes any wallet slower to load. Three ways out:
 
 - The [sweeping wallet](./wallet/index.md) reads which addresses deadhop handed out, so it never misses a payment, and moves the balance to your own wallet, which then sees one payment at a time and no gap at all.
+- [Address recycling](./configuration.md#address-recycling) gives the addresses of invoices nobody paid to later invoices. It is on for invoices made while the spam shield was up, so a flood no longer leaves a large gap; for every unpaid invoice it can be turned on.
 - [Address reuse](./configuration.md#address-reuse) keeps the gap at the pool's size, at a real cost to privacy.
 
 ## Why one address type
