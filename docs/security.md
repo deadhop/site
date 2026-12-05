@@ -319,6 +319,13 @@ These are not bugs to fix later so much as properties of the design. Decide on e
    invoice. It is off unless the operator acknowledges this; see
    [Address reuse](./configuration.md#address-reuse).
 
+14. **A recycled address can catch a very late payment.** Address recycling hands the address of
+   an invoice nobody paid to a later invoice, by default only for invoices made while the spam
+   shield was up. If the first customer pays after that, the payment counts toward the later
+   invoice. The service checks the address has no history right before reusing it, and the
+   dashboard names the invoice that had it first; see
+   [Address recycling](./configuration.md#address-recycling).
+
 ## Remote management
 
 Operators can now run the service from the dashboard: health and payment statistics,
