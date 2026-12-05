@@ -182,6 +182,14 @@ What it costs:
 
 This differs from [address reuse](#address-reuse): reuse hands out addresses that were paid, so payments get linked on the public record. Recycling only ever hands out addresses nobody paid.
 
+![The dashboard's totals: 1 address handed out again, never paid](/recycling/overview-light.webp)
+
+![Settings › Abuse protection › Address recycling, on a test service with a 10-second late grace (with the default day, the text says 8 days)](/recycling/settings-light.webp)
+
+![Turning on recycling of every unpaid address: one box to tick (same test service)](/recycling/dialog-light.webp)
+
+![A drop on a recycled address names the invoice that had it first](/recycling/drop-light.webp)
+
 ## Changing settings from the dashboard
 
 Operators can change the relays, proxy, proof of work, rate limits, amount and lifetime
