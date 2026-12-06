@@ -14,10 +14,12 @@ A relay that serves one service has one job under attack: keep the service's own
 | Request head size | 8 KiB | fixed |
 | Time to send the request head | 10 s | `HANDSHAKE_SECS` |
 | Open connections, all addresses | 512 | `MAX_CONNECTIONS` |
-| Open connections per address (IPv4, or IPv6 /64) | 8 | `CONNECTIONS_PER_IP` |
+| Open connections per address (IPv4, or IPv6 /64) | 32 | `CONNECTIONS_PER_IP` |
 | Half-open handshakes | `MAX_CONNECTIONS` + `RESERVED_CONNECTIONS` | fixed |
 
 A connection over either limit is not turned away at once: it goes on **probation**. It gets the AUTH challenge and has `AUTH_GRACE_SECS` (5 s) to prove a whitelisted key. If it does, it stays, with no limits. If it does not, it is closed. Its subscriptions wait for the AUTH. At most `RESERVED_CONNECTIONS` (32) connections are on probation at once, and at most 2 from any one address. Past that, the relay answers `503`.
+
+The per-address limit leaves room for a service with many keys: deadhop opens one connection for each key, and two more for each relay check, all from the same address. Count them before you lower it, and add the other clients that share the address (a VPN or Tor exit is shared by many).
 
 So filling the ordinary slots does not lock out your service: deadhop authenticates as soon as it is challenged, which earns it a reserved slot. To keep the reserved slots full as well, an attacker needs at least 16 addresses each reconnecting every few seconds; a firewall limit on new connections per address (below) makes that much harder.
 

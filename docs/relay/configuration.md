@@ -45,7 +45,7 @@ All names start with `DEADHOP_RELAY_`.
 | --- | --- | --- | --- |
 | `MAX_CONNECTIONS` | 512 | 1–1,000,000 | Open connections before new ones go on probation |
 | `RESERVED_CONNECTIONS` | 32 | 0–10,000 | Connections on probation at once |
-| `CONNECTIONS_PER_IP` | 8 | 1–100,000 | Per IPv4 address or IPv6 /64, before probation |
+| `CONNECTIONS_PER_IP` | 32 | 1–100,000 | Per IPv4 address or IPv6 /64, before probation. A deadhop service uses one per key, plus two for each relay check |
 | `AUTH_GRACE_SECS` | 5 | 1–120 | Time to authenticate, on probation or for a held subscription |
 | `HANDSHAKE_SECS` | 10 | 1–120 | Time to send the HTTP request head |
 | `IDLE_SECS` | 300 | 2–86,400 | Silence before a connection is closed (pinged every third of it) |
