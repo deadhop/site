@@ -31,6 +31,7 @@ A public relay may still have a whitelist. Whitelisted keys then keep everything
 | `DEADHOP_RELAY_TRUSTED_PROXIES` | none | IP addresses of reverse proxies whose `X-Forwarded-For` (its last entry) is believed |
 | `DEADHOP_RELAY_NAME` | `deadhop relay` | Shown on the pages and in NIP-11, at most 64 characters |
 | `DEADHOP_RELAY_DESCRIPTION` | one sentence | NIP-11 description and status page lead |
+| `DEADHOP_RELAY_ATTRIBUTES` | `Deadhop,ContextVM` | NIP-11 `attributes` ([nips#2257](https://github.com/nostr-protocol/nips/pull/2257)): up to 9 PascalCase words describing the relay, comma-separated; `none` leaves the field out |
 | `DEADHOP_RELAY_ALLOW_PROBE` | `true` | Accept deadhop's relay health check (see [Security](./security.md)) |
 
 ## Tor, I2P and FIPS
