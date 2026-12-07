@@ -44,11 +44,18 @@ All names start with `DEADHOP_RELAY_`.
 
 | Variable | Default | Range | What |
 | --- | --- | --- | --- |
-| `MAX_CONNECTIONS` | 512 | 1–1,000,000 | Open connections before new ones go on probation |
+| `MAX_CONNECTIONS` | 512 | 1–1,000,000 | Open connections before newcomers evict the weakest, or go on probation. Size it to the machine ([Flood resistance](./hardening.md#sizing-the-relay)) |
 | `RESERVED_CONNECTIONS` | 32 | 0–10,000 | Connections on probation at once |
 | `CONNECTIONS_PER_IP` | 32 | 1–100,000 | Per IPv4 address or IPv6 /64, before probation. A deadhop service uses one per key, plus two for each relay check |
+| `CONNECTIONS_PER_V4_PREFIX` | 128 | 0–1,000,000 | Per IPv4 /24, before probation; `0` is off. Carrier-grade NAT puts many customers in one block |
+| `CONNECTIONS_PER_V6_PREFIX` | 128 | 0–1,000,000 | Per IPv6 /48, before probation; `0` is off |
+| `EVICT_MIN_AGE_SECS` | 10 | 0–3,600 | When full: age before a connection may be evicted |
+| `QUIET_SECS` | 10 | 0–3,600 | When full: time to authenticate or subscribe before a connection counts as quiet |
+| `EVICT_ACTIVE_MIN_CROWD` | 16 | 0–100,000 | When full: connections an address must hold before one of them that authenticated or subscribed may be evicted; `0` removes the floor ([Flood resistance](./hardening.md#when-the-relay-is-full)) |
+| `EVICTIONS_PER_MIN` | 6 | 0–100,000 | When full: evictions one address's newcomers may cause a minute; `0` turns eviction off |
+| `HANDSHAKES_PER_IP` | 8 | 0–100,000 | Request heads one peer may owe at once, when it is not a trusted proxy; `0` is off |
 | `AUTH_GRACE_SECS` | 5 | 1–120 | Time to authenticate, on probation or for a held subscription |
-| `HANDSHAKE_SECS` | 10 | 1–120 | Time to send the HTTP request head |
+| `HANDSHAKE_SECS` | 5 | 1–120 | Time to send the HTTP request head |
 | `IDLE_SECS` | 300 | 2–86,400 | Silence before a connection is closed (pinged every third of it) |
 | `MAX_MESSAGE_BYTES` | 131,072 | 1 KiB–16 MiB | Largest message |
 | `PUBLIC_MAX_EVENT_BYTES` | 32,768 | 512–16 MiB | Largest event from a key that is not whitelisted |
