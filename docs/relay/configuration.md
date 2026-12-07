@@ -51,6 +51,7 @@ All names start with `DEADHOP_RELAY_`.
 | `CONNECTIONS_PER_V6_PREFIX` | 128 | 0–1,000,000 | Per IPv6 /48, before probation; `0` is off |
 | `EVICT_MIN_AGE_SECS` | 10 | 0–3,600 | When full: age before a connection may be evicted |
 | `QUIET_SECS` | 10 | 0–3,600 | When full: time to authenticate or subscribe before a connection counts as quiet |
+| `EVICT_ACTIVE_MIN_CROWD` | 16 | 0–100,000 | When full: connections an address must hold before one of them that authenticated or subscribed may be evicted; `0` removes the floor ([Flood resistance](./hardening.md#when-the-relay-is-full)) |
 | `EVICTIONS_PER_MIN` | 6 | 0–100,000 | When full: evictions one address's newcomers may cause a minute; `0` turns eviction off |
 | `HANDSHAKES_PER_IP` | 8 | 0–100,000 | Request heads one peer may owe at once, when it is not a trusted proxy; `0` is off |
 | `AUTH_GRACE_SECS` | 5 | 1–120 | Time to authenticate, on probation or for a held subscription |
