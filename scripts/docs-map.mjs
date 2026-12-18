@@ -105,6 +105,7 @@ export const PRODUCTS = [
       ['relay/index', 'explainer', 'Overview'],
       ['relay/quickstart', 'tutorial', 'Quick start'],
       ['relay/deployment', 'howto', 'Deploy it'],
+      ['relay/platforms', 'howto', 'Run the relay on Umbrel or StartOS'],
       ['relay/networks', 'howto', 'Serve it on Tor, I2P and FIPS'],
       ['relay/architecture', 'explainer', 'How it works'],
       ['relay/hardening', 'explainer', 'Flood resistance'],

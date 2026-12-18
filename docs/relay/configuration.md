@@ -30,6 +30,8 @@ A public relay may still have a whitelist. Whitelisted keys then keep everything
 | `DEADHOP_RELAY_PUBLIC_URLS` | none | The `ws://` or `wss://` addresses clients use, shown on the status page. When set, AUTH must name one of them; when unset, the host the client dialled. Set it on any relay reachable from the internet. |
 | `DEADHOP_RELAY_TRUSTED_PROXIES` | none | IP addresses of reverse proxies whose `X-Forwarded-For` (its last entry) is believed |
 | `DEADHOP_RELAY_NAME` | `deadhop relay` | Shown on the pages and in NIP-11, at most 64 characters |
+| `DEADHOP_RELAY_PLATFORM` | none | Set by the [Umbrel and StartOS packages](./platforms.md): `umbrel` or `startos`. The relay then waits for missing settings instead of exiting |
+| `DEADHOP_RELAY_PLATFORM_URLS` | none | Set by the same packages: the addresses the platform gives the relay. AUTH accepts them; only the operator page shows them |
 | `DEADHOP_RELAY_DESCRIPTION` | one sentence | NIP-11 description and status page lead |
 | `DEADHOP_RELAY_ATTRIBUTES` | `Deadhop,ContextVM` | NIP-11 `attributes` ([nips#2257](https://github.com/nostr-protocol/nips/pull/2257)): up to 9 PascalCase words describing the relay, comma-separated; `none` leaves the field out |
 | `DEADHOP_RELAY_ALLOW_PROBE` | `true` | Accept deadhop's relay health check (see [Security](./security.md)) |
