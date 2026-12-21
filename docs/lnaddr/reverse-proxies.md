@@ -11,6 +11,8 @@ Set `trusted_proxies` to the proxy's address so per-client rate limits use the r
 
 A Unix socket has no proxy address to check. On a socket, `X-Forwarded-For` is read only once `trusted_proxies` is set (any entry will do, e.g. `["127.0.0.1"]`, plus any proxies in front of yours). That setting is your statement that the proxy appends. Without it, the gateway ignores the header and every client shares one rate-limit budget, and it logs a warning at startup saying so.
 
+Redirecting plain HTTP to HTTPS and sending `Strict-Transport-Security` are the proxy's job. For a proxy that cannot add headers, `hsts = true` (`LNADDR_GATEWAY_HSTS=on`) makes the gateway send `Strict-Transport-Security` itself on every answer for an https domain. Leave it off when your proxy sends the header, so it is not sent twice.
+
 ## Caddy
 
 ```text

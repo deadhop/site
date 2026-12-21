@@ -38,6 +38,7 @@ data_dir = "/var/lib/lnaddr-gateway"
 listen = "127.0.0.1:8080"              # or "unix:/run/lnaddr/gateway.sock"
 domains = ["yourdomain.com", "other.org"]
 # scheme = "http"                      # only for local testing
+# hsts = true                          # only if your proxy cannot send Strict-Transport-Security
 trusted_proxies = ["127.0.0.1", "10.0.0.0/8"]
 relays = ["wss://relay.contextvm.org", "wss://relay2.contextvm.org"]
 socks5 = "127.0.0.1:9050"              # the one proxy for relay connections
@@ -79,6 +80,7 @@ remote = true                          # let admins change the relays and proxie
 | `listen` | `LNADDR_GATEWAY_LISTEN` | `IP:port`, or `unix:/path` for a Unix socket | `127.0.0.1:8080` (`0.0.0.0:8080` in the image) |
 | `domains` | `LNADDR_GATEWAY_DOMAIN` / `_DOMAINS` | lower-case domain names, each with an optional `:port` | required |
 | `scheme` | `LNADDR_GATEWAY_SCHEME` | `https`, or `http` to build http callback URLs for local testing | `https` (`http` for `.onion` domains) |
+| `hsts` | `LNADDR_GATEWAY_HSTS` | send `Strict-Transport-Security` on answers for https domains, for proxies that cannot add it | `false` |
 | `trusted_proxies` | `LNADDR_GATEWAY_TRUSTED_PROXIES` | addresses or networks (`10.0.0.0/8`) whose `X-Forwarded-For` and `X-Forwarded-Host` are believed | none |
 | `relays` | `LNADDR_GATEWAY_RELAYS` | relay URLs: `wss://`, or `ws://` for loopback, `.onion` and `.i2p` only | `["wss://relay.contextvm.org", "wss://relay2.contextvm.org"]` |
 | `socks5` | `LNADDR_GATEWAY_SOCKS5` | proxy for relay connections: `host:port` (SOCKS5), or a `socks5://`, `http://` or `https://` URL | none: straight connections |
@@ -141,7 +143,7 @@ As on the node, a source switched off stays off.
 
 | Kind | Settings | A later layer… |
 | --- | --- | --- |
-| single values | `data_dir`, `listen`, `scheme`, `socks5`, `proxy_locked`, every `limits.*` and `admin.*` key | replaces that value; the other keys of the same table stay |
+| single values | `data_dir`, `listen`, `scheme`, `hsts`, `socks5`, `proxy_locked`, every `limits.*` and `admin.*` key | replaces that value; the other keys of the same table stay |
 | lists | `domains`, `trusted_proxies`, `relays`, `admins` | replaces the **whole list** |
 | nodes | `[[nodes]]` | replaces the **whole node list** |
 | sources | `sources.*` | can switch a source off for good, or switch on one nobody switched off |
@@ -198,6 +200,7 @@ listen = "127.0.0.1:8081"
 - With **several**, the request's `Host` (or `X-Forwarded-Host` from a trusted proxy) picks one from the list. Anything else gets `404`.
 - An address may be limited to some domains on the node (`domains`).
 - Callback URLs are `https://<domain>/.well-known/lnurlp/<name>/callback`, or `http://` for `.onion` domains. `scheme = "http"` forces http for local testing. Verify URLs are built the same way.
+- Security headers such as `Strict-Transport-Security` belong to your reverse proxy. If it cannot add them (StartOS and Umbrel packages), set `hsts = true`: every answer for an https domain, errors included, then carries `Strict-Transport-Security: max-age=15552000`: six months, without `includeSubDomains` or `preload`, since the gateway cannot know what else runs under the parent domain. `.onion` domains, `scheme = "http"` and requests for no configured domain get none.
 
 ## Payment verification (LUD-21)
 
