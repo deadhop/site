@@ -34,8 +34,8 @@ The node is an MCP server with one key for gateways and admins. Gateways are sho
 
 | Tool | Who | What |
 | --- | --- | --- |
-| `list_addresses` | gateways, admins | every address with its range, description, comment length and domains; the network; the Lightning key that signed the last invoice |
-| `make_invoice` | gateways, admins | an invoice for `name@domain` and an amount, committing to the LUD-06 metadata |
+| `list_addresses` | gateways, admins | every address with its range, description, comment length and domains; the network; the Lightning key that signed the last invoice; whether the node answers `verify_invoice` and takes zap requests |
+| `make_invoice` | gateways, admins | an invoice for `name@domain` and an amount, committing to the LUD-06 metadata, or to a NIP-57 zap request passed as `zap_request` |
 | `verify_invoice` | gateways, admins | LUD-21: whether an invoice this node made for an address was paid; only `settled`, the preimage once paid, and the invoice |
 | `list_invoices` | admins | the invoices this node made, oldest first, with each payer's comment: settled (the default), pending, expired or all, since a time, a page at a time |
 | `lookup_invoice` | admins | one invoice this node made, by payment hash, with its comment and whether it was paid |
