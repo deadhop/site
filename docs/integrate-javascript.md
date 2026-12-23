@@ -114,6 +114,8 @@ constructor() { inject(DestroyRef).onDestroy(checkout.subscribe((s) => this.stat
 ## Page security
 
 Don't put service data into `innerHTML`; use `textContent` and attributes as above. The
-memo is written by whoever created the invoice, possibly a stranger. Your page needs
-`connect-src wss:` if it has a Content-Security-Policy; see
+memo is written by whoever created the invoice, possibly a stranger. If your page has a
+Content-Security-Policy, it needs `connect-src wss:` (or the relays you pass, one by one)
+and `worker-src blob:`: the proof of work (from client 0.4.0) and the spam check's device
+work run in workers from `blob:` URLs, and without it on the main thread. See
 [Styling and page security](./integrate.md#styling-and-page-security).
